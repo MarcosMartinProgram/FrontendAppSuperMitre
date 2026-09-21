@@ -1,8 +1,9 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
 import { useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
+import ThemeSwitch from './ThemeSwitch';
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -31,6 +32,12 @@ const Navbar = () => {
   };
 
   const isActive = (path) => location.pathname === path;
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -75,8 +82,14 @@ const Navbar = () => {
       }
 
       if (logoutBtnRef.current) {
+        const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
         logoutBtnRef.current.addEventListener('mouseenter', () => {
-          gsap.to(logoutBtnRef.current, { backgroundColor: '#FEF2F2', color: '#E53935', borderColor: '#FECACA', duration: 0.2 });
+          gsap.to(logoutBtnRef.current, {
+            backgroundColor: cssVar('--error-bg'),
+            color: cssVar('--error'),
+            borderColor: cssVar('--error-border'),
+            duration: 0.2,
+          });
         });
         logoutBtnRef.current.addEventListener('mouseleave', () => {
           gsap.to(logoutBtnRef.current, { backgroundColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.7)', borderColor: 'rgba(255,255,255,0.15)', duration: 0.2 });
@@ -96,6 +109,8 @@ const Navbar = () => {
         </Link>
 
         <div style={styles.links} className="navbar-links" ref={linksContainerRef}>
+          <ThemeSwitch />
+
           <Link
             to="/"
             className="navbar-link-item"
@@ -177,14 +192,107 @@ const Navbar = () => {
             </>
           )}
         </div>
+
+        <button
+          className="navbar-burger"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={menuOpen}
+          style={styles.burger}
+        >
+          <span style={{ ...styles.burgerBar, ...(menuOpen ? { transform: 'translateY(6px) rotate(45deg)' } : {}) }} />
+          <span style={{ ...styles.burgerBar, ...(menuOpen ? { opacity: 0 } : {}) }} />
+          <span style={{ ...styles.burgerBar, ...(menuOpen ? { transform: 'translateY(-6px) rotate(-45deg)' } : {}) }} />
+        </button>
       </div>
+
+      {menuOpen && (
+        <>
+          <div className="navbar-mobile-backdrop" style={styles.mobileBackdrop} onClick={() => setMenuOpen(false)} />
+          <div className="navbar-mobile-menu" style={styles.mobileMenu}>
+            <Link
+              to="/"
+              className="navbar-mobile-link"
+              style={{ ...styles.mobileLink, ...(isActive('/') ? styles.mobileLinkActive : {}) }}
+              onClick={() => setMenuOpen(false)}
+            >
+              Inicio
+            </Link>
+
+            {!user ? (
+              <Link
+                to="/login"
+                className="navbar-mobile-link"
+                style={{ ...styles.mobileLink, ...(isActive('/login') ? styles.mobileLinkActive : {}) }}
+                onClick={() => setMenuOpen(false)}
+              >
+                Ingresar
+              </Link>
+            ) : (
+              <>
+                {user.rol === 'master' && (
+                  <Link
+                    to="/panel"
+                    className="navbar-mobile-link"
+                    style={{ ...styles.mobileLink, ...(isActive('/panel') ? styles.mobileLinkActive : {}) }}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Panel
+                  </Link>
+                )}
+                {user.rol === 'master' && (
+                  <Link
+                    to="/pedidos-online"
+                    className="navbar-mobile-link"
+                    style={{ ...styles.mobileLink, ...(isActive('/pedidos-online') ? styles.mobileLinkActive : {}) }}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Pedidos
+                  </Link>
+                )}
+                {user.rol === 'vendedor' && (
+                  <Link
+                    to="/ventas"
+                    className="navbar-mobile-link"
+                    style={{ ...styles.mobileLink, ...(isActive('/ventas') ? styles.mobileLinkActive : {}) }}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Ventas
+                  </Link>
+                )}
+                {user.rol === 'cliente' && (
+                  <Link
+                    to="/tienda"
+                    className="navbar-mobile-link"
+                    style={{ ...styles.mobileLink, ...(isActive('/tienda') ? styles.mobileLinkActive : {}) }}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Tienda
+                  </Link>
+                )}
+                {user.rol === 'cliente' && user.nombre && (
+                  <div style={styles.mobileGreeting}>Hola, {user.nombre.split(' ')[0]}</div>
+                )}
+                <button className="navbar-mobile-logout" style={styles.mobileLogout} onClick={handleLogout}>
+                  Cerrar sesión
+                </button>
+              </>
+            )}
+
+            <div style={styles.mobileTheme}>
+              <span style={styles.mobileThemeLabel}>Tema</span>
+              <ThemeSwitch />
+            </div>
+          </div>
+        </>
+      )}
     </nav>
   );
 };
 
 const styles = {
   nav: {
-    background: 'linear-gradient(90deg, #081B2E, #0E2238, #163554)',
+    background: 'var(--nav-grad)',
     position: 'sticky',
     top: 0,
     zIndex: 50,
@@ -209,7 +317,7 @@ const styles = {
   brandIcon: {
     width: '32px',
     height: '32px',
-    background: 'linear-gradient(180deg, #24A2FF, #0076E6)',
+    background: 'var(--primary-grad)',
     color: 'white',
     borderRadius: '0.5rem',
     display: 'flex',
@@ -238,7 +346,7 @@ const styles = {
     transition: 'all 0.3s ease',
   },
   linkActive: {
-    color: '#1294F2',
+    color: 'var(--primary)',
     backgroundColor: 'rgba(18, 148, 242, 0.1)',
   },
   logoutBtn: {
@@ -259,6 +367,97 @@ const styles = {
     fontWeight: '500',
     marginLeft: '0.5rem',
     marginRight: '0.25rem',
+  },
+
+  /* MOBILE MENU */
+  burger: {
+    display: 'none',
+    width: '40px',
+    height: '40px',
+    borderRadius: '0.5rem',
+    border: '1px solid rgba(255,255,255,0.15)',
+    background: 'rgba(255,255,255,0.08)',
+    cursor: 'pointer',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '5px',
+    marginLeft: '0.5rem',
+    flexShrink: 0,
+    padding: 0,
+  },
+  burgerBar: {
+    width: '20px',
+    height: '2px',
+    background: '#FFFFFF',
+    borderRadius: '2px',
+    transition: 'all 0.25s ease',
+  },
+  mobileBackdrop: {
+    position: 'fixed',
+    inset: 0,
+    background: 'rgba(8, 27, 46, 0.45)',
+    zIndex: 55,
+  },
+  mobileMenu: {
+    display: 'flex',
+    flexDirection: 'column',
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    background: 'var(--nav-grad)',
+    borderTop: '1px solid rgba(255,255,255,0.12)',
+    boxShadow: '0 12px 24px rgba(8, 27, 46, 0.25)',
+    padding: '0.5rem 1.25rem 1rem',
+    zIndex: 60,
+  },
+  mobileLink: {
+    display: 'flex',
+    alignItems: 'center',
+    minHeight: '46px',
+    padding: '0.875rem 0.25rem',
+    color: 'rgba(255,255,255,0.85)',
+    textDecoration: 'none',
+    fontSize: '0.9375rem',
+    fontWeight: '500',
+    borderBottom: '1px solid rgba(255,255,255,0.08)',
+  },
+  mobileLinkActive: {
+    color: 'var(--primary)',
+  },
+  mobileGreeting: {
+    color: 'rgba(255,255,255,0.6)',
+    fontSize: '0.8125rem',
+    fontWeight: '500',
+    padding: '0.875rem 0.25rem',
+    borderBottom: '1px solid rgba(255,255,255,0.08)',
+  },
+  mobileLogout: {
+    minHeight: '46px',
+    marginTop: '0.75rem',
+    padding: '0.8125rem 1rem',
+    borderRadius: '0.5rem',
+    border: '1px solid rgba(255,255,255,0.15)',
+    background: 'rgba(255,255,255,0.1)',
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: '0.875rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    width: '100%',
+  },
+  mobileTheme: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: '0.5rem',
+    paddingTop: '0.75rem',
+    borderTop: '1px solid rgba(255,255,255,0.08)',
+  },
+  mobileThemeLabel: {
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: '0.8125rem',
+    fontWeight: '500',
   },
 };
 
