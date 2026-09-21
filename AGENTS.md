@@ -14,6 +14,32 @@
 - Sucursal: `84636706` (Super Mitre, La Matanza)
 - POS: `CAJA001` (pos_id `134993255`)
 
+## Qué se hizo hoy (domingo 20 septiembre 2026)
+
+### Responsive móvil (reporte: navbar no responsive + formularios con campos largos)
+- **Navbar clásica** (`src/components/Navbar.js`): se agregó **menú hamburguesa** móvil. Botón 40x40 (solo visible ≤768 via CSS, oculto en desktop con `display:none !important`), tres barras que se animan a "X", panel desplegable full-width con los mismos ítems (Inicio / Ingresar o Panel·Pedidos·Ventas·Tienda / Cerrar sesión) + greeting + toggle Tema. Backdrop `position: fixed` que cierra al tocar fuera; links de 46px de alto (target táctil). Se cierra al cambiar de ruta (`useEffect` en `location.pathname`). Eliminado el hack de achicar links a 0.75rem que impedía tappear.
+- **Barras POS** (`responsive.css`): `.gp-secondBar` / `.cc-secondBar` ahora hacen **scroll horizontal** en vez de envolverse/desbordarse (`overflow-x: auto` ≤1100, `justify-content: flex-start` + nav `flex-wrap: nowrap` ≤900, scrollbar oculto con `::-webkit-scrollbar`). Antes a ≤900 el `.gp-secondNav` hacía `flex-wrap: wrap` → 2 líneas apretadas y desbordes.
+- **PanelPrincipal**: `pp-nav` oculto ≤900 (ya estaba en su CSS a ≤1100), topBar en columna ≤600, y `statusOnline`/icons/`userTexts` ocultos vía selectores estructurales (`.panel-root > header > div:last-child > span:first-child`, `> div:first-of-type`, `> div:nth-of-type(2) > div`). OJO: PanelPrincipal.css tenía selectores `.icons`/`.statusOnline`/`.userTexts` que **no matcheaban** porque el markup no usa esas clases.
+- **Fix clicks en móvil**: `html, body { overflow-x: hidden }` ≤768 (el scroll horizontal de página descuadraba los toques).
+- **Formularios** ≤768: todos los `input/select/textarea` → `max-width: 100%` + `font-size: 16px !important` (evita zoom automático de iOS al enfocar). `button { max-width: 100% }`. `min-width: 0` en columnas de `.gestion-layout`, `.rubros-layout`, `.cc-layout`, `.rep-grid`, `.tienda-layout` para no desbordar grids. Login: padding reducido ≤480. `.gp-headActions` wrap ≤600.
+- `CuentasCorrientes.js`: agregado `className="cc-secondNav"` al nav de la secondary bar (para las reglas de scroll).
+
+### Home (src/pages/Home.js) - animado con la skill `animate` de Emil Kowalski
+- **Eliminado GSAP** de Home: las entradas ahora son **CSS animations** (corren off-main-thread, no dropean frames bajo carga como rAF).
+- **Hero (on load)**: keyframes `home-fade` (overlay 1s), `home-slide` (badge, translateX -24px), `home-rise` (title/subtitle, translateY 26px), `home-pop` (CTA, translateY 14px **scale(0.95)** nunca 0), con delay/stagger 100–150ms y `fill-mode: both`. Curva **`--ease-out`** `cubic-bezier(0.23,1,0.32,1)`.
+- **Scroll-reveal**: `IntersectionObserver` (threshold 0.12, rootMargin -60px) agrega `.is-visible`; la clase `.js` en `<html>` (solo si hay IO) hace que base sea `opacity: 0`. Stagger 60ms por `nth-child` con `animation: home-rise ... backwards` (el delay no contamina el hover).
+- **Hover gated**: `@media (hover:hover) and (pointer:fine)` → cards `translateY(-6px)` + shadow, `.cat-img`/`.feat-icon` `scale(1.06)`, `.hero-cta:hover`/`.cta-link:hover` `-2px`. Transiciones: `transform 0.25s var(--ease-out)` + `box-shadow 0.3s ease`, imagen 0.4s.
+- **Reduced motion**: `@media (prefers-reduced-motion: reduce)` → `animation: none`, `opacity: 1 !important`, `transform: none !important`, transiciones `0.01ms`. Mantiene opacidad (contenido siempre visible), elimina movimiento.
+- **Limpieza "never ship"**: quitados `transition: all 0.3s ease` inline de `catCard`, `heroBtn` y `ctaBtn`; agregado `className="cta-link"` al CTA final.
+- **index.css**: agregados tokens de easing en `:root` → `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` y `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
+- Pendiente opcional: aplicar misma filosofía a `Login.js`, `Tienda.js`, `PaymentResult.js`, `PedidosOnline.js` (siguen con GSAP y usan `scale(0)`/`ease-in`).
+
+### Skills instaladas (fuera del repo - nivel usuario)
+- Instaladas globalmente con `npx skills add emilkowalski/skills@<name> -g -y` → `C:\Users\cotom\.agents\skills\`:
+  - **animate** (motion web, usada para Home), **prototype** (prototipos UI), **ask-sonner** (toasts), **mobile-native** (gesture).
+- **OJO**: requieren reiniciar opencode para que aparezcan en `available_skills`. Mientras tanto se leen directo: `C:\Users\cotom\.agents\skills\<name>\SKILL.md` (la sprinta emilkowalski está ahí).
+- Detalle del instalador: PromptScript no soporta instalación global (error inofensivo, no afecta opencode).
+
 ## Qué se hizo hoy (jueves 10 de julio 2026)
 
 ### Ventas (src/pages/Ventas.js)
