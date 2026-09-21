@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 * {
   margin: 0;
@@ -6,13 +7,118 @@
   box-sizing: border-box;
 }
 
+/* ===== Design Tokens (light) — Retail SaaS POS ===== */
+:root {
+  --bg: #F8F9FF;
+  --bg-soft: #EFF4FF;
+  --bg-input: #FFFFFF;
+  --card: #FFFFFF;
+  --card-hover: #F8FAFC;
+  --card-focus: #EFF4FF;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text: #0F172A;
+  --text-light: #64748B;
+  --text-muted: #94A3B8;
+  --primary: #0284C7;
+  --primary-hover: #0369A1;
+  --primary-grad: linear-gradient(180deg, #0284C7, #0369A1);
+  --primary-grad-hover: linear-gradient(180deg, #0EA5E9, #0284C7);
+  --nav-grad: linear-gradient(180deg, #0F172A, #111827);
+  --success: #10B981;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --success-border: rgba(16, 185, 129, 0.35);
+  --warning: #D97706;
+  --warning-bg: rgba(217, 119, 6, 0.15);
+  --warn-bg: #FEF3C7;
+  --warn-text: #92400E;
+  --warn-border: #FCD34D;
+  --info-bg: #DBEAFE;
+  --info-text: #1E40AF;
+  --info-border: #93C5FD;
+  --error: #DC2626;
+  --error-bg: #FEF2F2;
+  --error-border: #FECACA;
+  --offer: #FF6B35;
+  --white: #FFFFFF;
+  --success-grad: linear-gradient(135deg, #10B981, #059669);
+  --offer-grad: linear-gradient(135deg, #FF6B35, #E55A2B);
+  --offer-bg: #FFF7ED;
+  --soft-grad: linear-gradient(135deg, #EFF4FF, #DBEAFE);
+  --primary-tint-08: rgba(2, 132, 199, 0.08);
+  --primary-tint-15: rgba(2, 132, 199, 0.15);
+  --shadow-card: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-soft: rgba(15, 23, 42, 0.06);
+  --shadow-input: rgba(2, 132, 199, 0.15);
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+}
+
+/* ===== Design Tokens (dark) — Retail SaaS POS ===== */
+[data-theme='dark'] {
+  --bg: #0B0F17;
+  --bg-soft: #131C2E;
+  --bg-input: #0F172A;
+  --card: #0F172A;
+  --card-hover: #131C2E;
+  --card-focus: #1E293B;
+  --border: #1E293B;
+  --border-strong: #334155;
+  --text: #F8FAFC;
+  --text-light: #94A3B8;
+  --text-muted: #64748B;
+  --primary: #38BDF8;
+  --primary-hover: #0EA5E9;
+  --primary-grad: linear-gradient(180deg, #0EA5E9, #0284C7);
+  --primary-grad-hover: linear-gradient(180deg, #38BDF8, #0284C7);
+  --nav-grad: linear-gradient(180deg, #0F172A, #0B0F17);
+  --success: #34D399;
+  --success-bg: rgba(52, 211, 153, 0.12);
+  --success-border: rgba(52, 211, 153, 0.35);
+  --warning: #FBBF24;
+  --warning-bg: rgba(251, 191, 36, 0.15);
+  --warn-bg: rgba(251, 191, 36, 0.15);
+  --warn-text: #FBBF24;
+  --warn-border: rgba(251, 191, 36, 0.35);
+  --info-bg: rgba(2, 132, 199, 0.20);
+  --info-text: #93C5FD;
+  --info-border: rgba(96, 165, 250, 0.35);
+  --error: #F87171;
+  --error-bg: rgba(248, 113, 113, 0.15);
+  --error-border: rgba(248, 113, 113, 0.25);
+  --offer: #FB923C;
+  --white: #FFFFFF;
+  --success-grad: linear-gradient(135deg, #34D399, #059669);
+  --offer-grad: linear-gradient(135deg, #FB923C, #EA580C);
+  --offer-bg: rgba(251, 146, 60, 0.12);
+  --soft-grad: linear-gradient(135deg, #131C2E, #1E293B);
+  --primary-tint-08: rgba(56, 189, 248, 0.10);
+  --primary-tint-15: rgba(56, 189, 248, 0.18);
+  --shadow-card: 0 4px 12px -2px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  --shadow-card-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  --shadow-soft: rgba(0, 0, 0, 0.3);
+  --shadow-input: rgba(56, 189, 248, 0.22);
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+  color-scheme: dark;
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
 body {
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #F5F8FC;
-  color: #273444;
+  background-color: var(--bg);
+  color: var(--text);
   min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #root {
@@ -33,4 +139,38 @@ button {
 
 input, select, textarea {
   font-family: inherit;
+}
+
+/* Monospace figures: hotkeys, SKU, totals */
+.mono,
+kbd,
+.hotkey-badge,
+.sku-text {
+  font-family: var(--font-mono);
+}
+
+/* Material Symbols icons (used by POS / Stitch design) */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  display: inline-block;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }

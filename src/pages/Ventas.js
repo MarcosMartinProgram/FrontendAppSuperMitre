@@ -23,6 +23,7 @@ const Ventas = () => {
   const [listaPrecios, setListaPrecios] = useState('1');
   const [showQR, setShowQR] = useState(false);
   const [entregaEfectivo, setEntregaEfectivo] = useState(0);
+  const [modoPesable, setModoPesable] = useState(false);
   const [whatsappData, setWhatsappData] = useState(null);
   const [facturacionPendiente, setFacturacionPendiente] = useState(null);
   const [facturacionCargando, setFacturacionCargando] = useState(false);
@@ -66,7 +67,7 @@ const Ventas = () => {
       ? parseFloat(producto.precio_lista2 || producto.precio)
       : parseFloat(producto.precio);
     setProductosVenta((prev) => {
-      const existente = producto.es_variable
+      const existente = (producto.es_variable || modoPesable)
         ? null
         : prev.find((p) => p.codigo_barras === producto.codigo_barras);
       let nuevos;
@@ -82,7 +83,7 @@ const Ventas = () => {
       recalcularTotal(nuevos, descuento);
       return nuevos;
     });
-  }, [listaPrecios, descuento, recalcularTotal]);
+  }, [listaPrecios, descuento, recalcularTotal, modoPesable]);
 
   const buscarYAgregar = useCallback(async () => {
     const termino = busqueda.trim();
@@ -607,6 +608,7 @@ const Ventas = () => {
     F3: () => calcularCambio(),
     F4: () => emitirTicket(),
     F5: () => { if (tickets.length > 0) reimprimirTicket(tickets[tickets.length - 1]); },
+    Escape: () => { setBusqueda(''); setResultadosBusqueda([]); },
   }), [calcularCambio, emitirTicket, tickets, reimprimirTicket]);
 
   useKeyboard(keyMap);
@@ -615,137 +617,212 @@ const Ventas = () => {
     ? total - Number(entregaEfectivo)
     : (tipoPago === 'cuenta_corriente' ? total : 0);
 
+  const subtotalSinDesc = productosVenta.reduce((a, p) => a + precioProducto(p) * p.cantidad, 0);
+  const ivaIncluido = subtotalSinDesc * 0.21 / 1.21;
+  const fmtPeso = (n) => `$${parseFloat(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
   return (
-    <div style={styles.page}>
-      {/* Header */}
-      <div style={styles.header} className="ventas-header">
-        <div>
-          <h1 style={styles.title}>Punto de Venta</h1>
-          <p style={styles.shortcutHint}>F1: Buscar · F3: Cambio · F4: Emitir · F5: Reimprimir</p>
-        </div>
-        <div style={styles.headerRight} className="ventas-header-right">
-          <div style={styles.listaSelector}>
-            <span style={styles.listaLabel}>Lista</span>
-            <div style={styles.listaBtns}>
-              <button onClick={() => setListaPrecios('1')}
-                style={listaPrecios === '1' ? styles.listaBtnActive : styles.listaBtnInactive}>1</button>
-              <button onClick={() => setListaPrecios('2')}
-                style={listaPrecios === '2' ? styles.listaBtnActive : styles.listaBtnInactive}>2</button>
+    <div style={styles.posRoot}>
+      {/* ── TOP BAR ── */}
+      <header style={styles.posTopBar} className="ventas-header">
+        <div style={styles.posTopLeft}>
+          <div style={styles.posBrand}>
+            <div style={styles.posBrandLogo}>S</div>
+            <div style={styles.posBrandText}>
+              <span style={styles.posBrandTitle}>Super Mitre POS</span>
+              <span style={styles.posBrandSub}>Caja #01 • Turno Mañana</span>
             </div>
           </div>
-          <button onClick={() => navigate('/panel')} style={styles.backBtn}>← Panel</button>
+          <nav style={styles.posNav}>
+            <button style={styles.posNavItemActive}>Caja <kbd style={styles.posKbd}>F1</kbd></button>
+            <button style={styles.posNavItem} onClick={() => setShowTickets(true)}>Historial</button>
+            <button style={styles.posNavItem} onClick={() => navigate('/panel')}>Cierre Turno</button>
+            <button style={styles.posNavItem} onClick={() => navigate('/cuentas-corrientes')}>Movimientos</button>
+            <button style={styles.posNavItem} onClick={() => navigate('/panel')}>Panel</button>
+          </nav>
+        </div>
+        <div style={styles.posTopRight} className="ventas-header-right">
+          <div style={styles.posListaWrap}>
+            <span style={styles.posListaLabel}>LISTA</span>
+            <div style={styles.posListaBtns}>
+              <button onClick={() => setListaPrecios('1')} style={listaPrecios === '1' ? styles.posListaBtnActive : styles.posListaBtn}>1</button>
+              <button onClick={() => setListaPrecios('2')} style={listaPrecios === '2' ? styles.posListaBtnActive : styles.posListaBtn}>2</button>
+            </div>
+          </div>
+          <div style={styles.posIcons}>
+            <span className="material-symbols-outlined" style={styles.posIcon}>sync</span>
+            <span className="material-symbols-outlined" style={styles.posIcon}>receipt_long</span>
+            <span className="material-symbols-outlined" style={styles.posIcon}>point_of_sale</span>
+            <span className="material-symbols-outlined" style={styles.posIcon}>notifications</span>
+          </div>
+          <button style={styles.posUserBadge} onClick={() => navigate('/cuentas-corrientes')}>
+            <span style={styles.posUserAvatar}>MM</span>
+            <span style={styles.posUserText}>
+              <span style={styles.posUserName}>Martín Marcos</span>
+              <span style={styles.posUserRole}>Cajero Activo</span>
+            </span>
+          </button>
+          <button onClick={() => { localStorage.removeItem('authToken'); navigate('/'); }} style={styles.posSalir}>Salir</button>
+        </div>
+      </header>
+
+      {/* ── HOTKEY BAR ── */}
+      <div style={styles.posHotkeyBar}>
+        <div style={styles.posHotkeys}>
+          <span style={styles.posHotkey}><kbd style={styles.posKbd}>F1</kbd> Buscar</span>
+          <span style={styles.posHotkey}><kbd style={styles.posKbd}>F3</kbd> Cambio</span>
+          <span style={styles.posHotkeyPrimary}><kbd style={styles.posKbdPrimary}>F4</kbd> Emitir Ticket</span>
+          <span style={styles.posHotkey}><kbd style={styles.posKbd}>F5</kbd> Reimprimir</span>
+          <span style={styles.posHotkey}><kbd style={styles.posKbdDanger}>Esc</kbd> Cancelar</span>
+        </div>
+        <div style={styles.posStatus}>
+          <span style={styles.posStatusOnline}><span style={styles.posStatusDot} /> Online • Sincronizado</span>
+          <span style={styles.posPrinter}>🖨 Térmica Epson TM-T20</span>
         </div>
       </div>
 
-      {/* Barra de búsqueda unificada */}
-      <div style={styles.searchBar} className="ventas-search-bar">
-        <div style={styles.searchInputWrap}>
-          <span style={styles.searchIcon}>🔍</span>
-          <input
-            className="busqueda-input"
-            type="text"
-            placeholder="Buscar producto o código..."
-            value={busqueda}
-            onChange={(e) => { setBusqueda(e.target.value); setResultadosBusqueda([]); }}
-            onKeyDown={(e) => { if (e.key === 'Enter') buscarYAgregar(); }}
-            style={styles.searchInput}
-            autoFocus
-          />
-          <span style={styles.searchHint} className="ventas-search-hint">Enter para buscar</span>
-        </div>
-        {resultadosBusqueda.length > 0 && (
-          <div style={styles.dropdown}>
-            {resultadosBusqueda.map((p, i) => (
-              <button key={i} onClick={() => seleccionarResultado(p)} style={styles.dropdownItem}>
-                <span style={styles.dropdownName}>{p.nombre}</span>
-                <span style={styles.dropdownPrice}>
-                  ${listaPrecios === '2' ? parseFloat(p.precio_lista2 || p.precio).toFixed(2) : parseFloat(p.precio).toFixed(2)}
-                </span>
+      {/* ── MAIN ── */}
+      <main style={styles.posMain} className="ventas-layout posMain">
+        {/* LEFT - búsqueda + ticket */}
+        <section style={styles.posLeft}>
+          <div style={styles.posOmnibox} className="ventas-search-bar">
+            <div style={styles.posOmniWrap}>
+              <span className="material-symbols-outlined" style={styles.posOmniIcon}>barcode_scanner</span>
+              <input
+                className="busqueda-input"
+                type="text"
+                placeholder="Buscá producto o escaneá el código de barras..."
+                value={busqueda}
+                onChange={(e) => { setBusqueda(e.target.value); setResultadosBusqueda([]); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') buscarYAgregar(); }}
+                style={styles.posOmniInput}
+                autoFocus
+              />
+              <span style={styles.posOmniHint} className="ventas-search-hint">Enter para agregar</span>
+              <button onClick={() => setModoPesable((v) => !v)} style={modoPesable ? styles.posPesableActive : styles.posPesable}>
+                <span className="material-symbols-outlined" style={styles.posOmniIconSm}>straighten</span>
+                Pesable
               </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div style={styles.mainLayout} className="ventas-layout">
-        {/* COLUMNA CENTRAL - Productos (grande, para que vea el cliente) */}
-        <div style={styles.centerCol}>
-          <div style={styles.productCard}>
-            <div style={styles.productCardHeader}>
-              <h3 style={styles.productCardTitle}>Productos ({productosVenta.length})</h3>
-              {productosVenta.length > 0 && (
-                <button onClick={() => { setProductosVenta([]); setTotal(0); setDescuento(0); }}
-                  style={styles.clearBtn}>Limpiar</button>
-              )}
             </div>
-            {productosVenta.length === 0 ? (
-              <div style={styles.emptyProductList}>
-                <span style={styles.emptyIcon}>🛒</span>
-                <p style={styles.emptyText}>Escaneá o buscá un producto</p>
-              </div>
-            ) : (
-              <div style={styles.bigProductList} ref={listaRef} className="ventas-product-list">
-                {productosVenta.map((p, i) => {
-                  const precio = precioProducto(p);
-                  return (
-                    <div key={p.lineId} style={styles.bigProductRow} className="ventas-product-row">
-                      <div style={styles.bigProductInfo}>
-                        <span style={styles.bigProductName}>{p.nombre}</span>
-                        <div style={styles.bigProductMeta} className="ventas-product-meta">
-                          {p.es_variable && <span style={styles.variableBadge}>variable</span>}
-                          <input type="number" min="0" step="0.01" value={p.precio_venta || p.precio}
-                            onChange={(e) => cambiarPrecio(p.lineId, e.target.value)}
-                            style={styles.priceInput} />
-                          <span style={styles.xLabel}>x</span>
-                          <input type="number" min="1" value={p.cantidad}
-                            onChange={(e) => cambiarCantidad(p.lineId, parseInt(e.target.value) || 1)}
-                            style={styles.qtyInput} />
-                        </div>
-                      </div>
-                      <div style={styles.bigProductRight}>
-                        <span style={styles.bigProductSubtotal}>${(precio * p.cantidad).toFixed(2)}</span>
-                        <button onClick={() => eliminarProducto(p.lineId)} style={styles.removeBtn}>✕</button>
-                      </div>
-                    </div>
-                  );
-                })}
+            {resultadosBusqueda.length > 0 && (
+              <div style={styles.dropdown}>
+                {resultadosBusqueda.map((p, i) => (
+                  <button key={i} onClick={() => seleccionarResultado(p)} style={styles.dropdownItem}>
+                    <span style={styles.dropdownName}>{p.nombre}</span>
+                    <span style={styles.dropdownPrice}>${listaPrecios === '2' ? parseFloat(p.precio_lista2 || p.precio).toFixed(2) : parseFloat(p.precio).toFixed(2)}</span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
-        </div>
 
-        {/* COLUMNA DERECHA - Pago */}
-        <div style={styles.rightCol} className="ventas-right">
+          <div style={styles.posTicketCard}>
+            <div style={styles.posTicketHeader}>
+              <div style={styles.posTicketTitleWrap}>
+                <h3 style={styles.posTicketTitle}>Ticket en Curso</h3>
+                <span style={styles.posCountBadge}>{productosVenta.length}</span>
+              </div>
+              <span style={styles.posOrderHint}>Orden: Recientes primero</span>
+            </div>
+
+            {productosVenta.length === 0 ? (
+              <div style={styles.posEmpty}>
+                <span className="material-symbols-outlined" style={styles.posEmptyIcon}>shopping_cart</span>
+                <p style={styles.posEmptyText}>Escaneá o buscá un producto para comenzar</p>
+              </div>
+            ) : (
+              <div style={styles.posTableWrap} ref={listaRef} className="ventas-product-list">
+                <table style={styles.posTable}>
+                  <thead>
+                    <tr>
+                      <th style={styles.posTh}></th>
+                      <th style={styles.posTh}>Descripción</th>
+                      <th style={styles.posThCant}>Cantidad</th>
+                      <th style={styles.posThRight}>Precio U.</th>
+                      <th style={styles.posThRight}>Subtotal</th>
+                      <th style={styles.posTh}></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {productosVenta.map((p, i) => {
+                      const precio = precioProducto(p);
+                      return (
+                        <tr key={p.lineId} style={styles.posTr}>
+                          <td style={styles.posTdIndex}>{i + 1}</td>
+                          <td style={styles.posTdDesc}>
+                            <span style={styles.posProdName}>{p.nombre}</span>
+                            {p.es_variable && <span style={styles.variableBadge}>variable</span>}
+                          </td>
+                          <td style={styles.posTdCant}>
+                            <div style={styles.posStepper}>
+                              <button onClick={() => cambiarCantidad(p.lineId, p.cantidad - 1)} style={styles.posStepBtn}>−</button>
+                              <input type="number" min="1" value={p.cantidad} onChange={(e) => cambiarCantidad(p.lineId, parseInt(e.target.value) || 1)} style={styles.qtyInputInline} />
+                              <button onClick={() => cambiarCantidad(p.lineId, p.cantidad + 1)} style={styles.posStepBtn}>+</button>
+                            </div>
+                          </td>
+                          <td style={styles.posTdRight}>
+                            <input type="number" min="0" step="0.01" value={p.precio_venta || p.precio} onChange={(e) => cambiarPrecio(p.lineId, e.target.value)} style={styles.priceInputInline} />
+                          </td>
+                          <td style={styles.posTdSubtotal}>{fmtPeso(precio * p.cantidad)}</td>
+                          <td style={styles.posTdDel}>
+                            <button onClick={() => eliminarProducto(p.lineId)} style={styles.removeBtn}>✕</button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div style={styles.posTicketFooter}>
+              <div style={styles.posDiscWrap}>
+                <span style={styles.posDiscLabel}>Descuento Global</span>
+                <div style={styles.posDiscInputWrap}>
+                  <input type="number" min="0" max="100" value={descuento} onChange={(e) => setDescuento(parseFloat(e.target.value) || 0)} onBlur={() => recalcularTotal(productosVenta, descuento)} style={styles.posDiscInput} />
+                  <span style={styles.posDiscSuffix}>%</span>
+                </div>
+              </div>
+              <button onClick={() => { setProductosVenta([]); setTotal(0); setDescuento(0); setPago(0); setCambio(0); }} style={styles.posClearBtn}>Limpiar todo</button>
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT - settlement dock */}
+        <aside style={styles.posRight} className="ventas-right">
           {/* Tipo de pago */}
-          <div style={styles.card}>
-            <h3 style={styles.cardTitle}>Tipo de pago</h3>
-            <div style={styles.radioRow}>
-              <button onClick={() => { setTipoPago('contado'); setClienteSeleccionado(null); setEntregaEfectivo(0); }}
-                style={tipoPago === 'contado' ? styles.radioActive : styles.radioInactive}>
-                💵 Contado
+          <div style={styles.posSection}>
+            <span style={styles.posSectionLabel}>TIPO DE PAGO</span>
+            <div style={styles.posPayGrid}>
+              <button onClick={() => { setTipoPago('contado'); setClienteSeleccionado(null); setEntregaEfectivo(0); }} style={tipoPago === 'contado' ? styles.posPayActive : styles.posPayInactive}>
+                <span className="material-symbols-outlined" style={styles.posPayIcon}>payments</span>
+                <span style={styles.posPayTitle}>Contado</span>
+                <span style={styles.posPaySub}>Efectivo</span>
               </button>
-              <button onClick={() => { setTipoPago('cuenta_corriente'); setEntregaEfectivo(0); }}
-                style={tipoPago === 'cuenta_corriente' ? styles.radioActiveCC : styles.radioInactive}>
-                📋 CC
+              <button onClick={() => { setTipoPago('cuenta_corriente'); setEntregaEfectivo(0); }} style={tipoPago === 'cuenta_corriente' ? styles.posPayActiveCC : styles.posPayInactive}>
+                <span className="material-symbols-outlined" style={styles.posPayIcon}>account_balance_wallet</span>
+                <span style={styles.posPayTitle}>Cta. Cte.</span>
+                <span style={styles.posPaySub}>Cliente</span>
               </button>
-              <button onClick={() => { setTipoPago('qr'); setClienteSeleccionado(null); setEntregaEfectivo(0); }}
-                style={tipoPago === 'qr' ? styles.radioActiveQR : styles.radioInactive}>
-                📱 QR
+              <button onClick={() => { setTipoPago('qr'); setClienteSeleccionado(null); setEntregaEfectivo(0); }} style={tipoPago === 'qr' ? styles.posPayActiveQR : styles.posPayInactive}>
+                <span className="material-symbols-outlined" style={styles.posPayIcon}>qr_code_scanner</span>
+                <span style={styles.posPayTitle}>QR Interop</span>
+                <span style={styles.posPaySub}>MercadoPago</span>
+              </button>
+              <button style={styles.posPayInactive} disabled title="Próximamente">
+                <span className="material-symbols-outlined" style={styles.posPayIcon}>credit_card</span>
+                <span style={styles.posPayTitle}>Tarjetas</span>
+                <span style={styles.posPaySub}>Próximamente</span>
               </button>
             </div>
 
             {tipoPago === 'cuenta_corriente' && (
-              <div style={styles.fieldGroup}>
-                <label style={styles.label}>Cliente</label>
-                <select value={clienteSeleccionado?.id_cliente || ''} onChange={(e) => {
-                  const cli = clientes.find((c) => c.id_cliente === parseInt(e.target.value));
-                  setClienteSeleccionado(cli || null);
-                }} style={styles.select}>
+              <div style={styles.posFieldGroup}>
+                <label style={styles.posLabel}>Cliente</label>
+                <select value={clienteSeleccionado?.id_cliente || ''} onChange={(e) => { const cli = clientes.find((c) => c.id_cliente === parseInt(e.target.value)); setClienteSeleccionado(cli || null); }} style={styles.posSelect}>
                   <option value="">-- Elegir cliente --</option>
                   {clientes.filter((c) => c.es_cuenta_corriente).map((c) => (
-                    <option key={c.id_cliente} value={c.id_cliente}>
-                      {c.nombre} (Saldo: ${parseFloat(c.saldo_cuenta_corriente).toFixed(0)})
-                    </option>
+                    <option key={c.id_cliente} value={c.id_cliente}>{c.nombre} (Saldo: ${parseFloat(c.saldo_cuenta_corriente).toFixed(0)})</option>
                   ))}
                 </select>
                 {clienteSeleccionado && (
@@ -753,7 +830,7 @@ const Ventas = () => {
                     <p><strong>{clienteSeleccionado.nombre}</strong></p>
                     <p>Saldo: ${parseFloat(clienteSeleccionado.saldo_cuenta_corriente).toFixed(2)} / Límite: ${parseFloat(clienteSeleccionado.limite_credito).toFixed(2)}</p>
                     {parseFloat(clienteSeleccionado.saldo_cuenta_corriente) + saldoPendienteCC > parseFloat(clienteSeleccionado.limite_credito) && (
-                      <p style={{ color: '#E53935', fontWeight: '600', fontSize: '0.75rem' }}>⚠ Excede límite de crédito</p>
+                      <p style={{ color: 'var(--error)', fontWeight: '600', fontSize: '0.75rem' }}>⚠ Excede límite de crédito</p>
                     )}
                   </div>
                 )}
@@ -761,103 +838,98 @@ const Ventas = () => {
             )}
           </div>
 
-          {/* Resumen */}
-          <div style={{ ...styles.card, ...styles.summaryCard }}>
-            <h3 style={styles.cardTitle}>Resumen</h3>
-            <div style={styles.summaryRow}>
-              <span>Subtotal</span>
-              <span>${productosVenta.reduce((a, p) => a + precioProducto(p) * p.cantidad, 0).toFixed(2)}</span>
+          {/* Totales */}
+          <div style={styles.posTotalsCard}>
+            <div style={styles.posTotRow}>
+              <span>Subtotal Gravado</span>
+              <span style={styles.posTotValue}>{fmtPeso(subtotalSinDesc)}</span>
             </div>
-            <div style={styles.summaryRow}>
-              <span>Descuento (%)</span>
-              <input type="number" min="0" max="100" value={descuento}
-                onChange={(e) => setDescuento(parseFloat(e.target.value) || 0)}
-                onBlur={() => recalcularTotal(productosVenta, descuento)}
-                style={styles.descInput} />
+            <div style={styles.posTotRow}>
+              <span>Descuento {descuento > 0 ? `(${descuento}%)` : ''}</span>
+              <span style={descuento > 0 ? { ...styles.posTotValue, color: 'var(--offer)' } : styles.posTotValueMuted}>{descuento > 0 ? `−${fmtPeso((subtotalSinDesc * descuento) / 100)}` : '—'}</span>
             </div>
-            <div style={styles.summaryRowTotal}>
-              <span>Total</span>
-              <span style={styles.totalAmount}>${total.toFixed(2)}</span>
+            <div style={styles.posTotRow}>
+              <span>IVA incluido</span>
+              <span style={styles.posTotValue}>{fmtPeso(ivaIncluido)}</span>
             </div>
+            <div style={styles.posTotTotal}>
+              <span style={styles.posTotTotalLabel}>TOTAL</span>
+              <span style={styles.posTotTotalValue}>{fmtPeso(total)}</span>
+            </div>
+          </div>
 
-            {/* Contado */}
-            {tipoPago === 'contado' && (
-              <>
-                <div style={styles.summaryRow}>
-                  <span>Pagó con</span>
-                  <input type="number" min="0" value={pago}
-                    onChange={(e) => setPago(parseFloat(e.target.value) || 0)}
-                    onBlur={calcularCambio} style={styles.descInput} />
+          {/* Efectivo */}
+          {tipoPago === 'contado' && (
+            <div style={styles.posCash}>
+              <div style={styles.posCashRow}>
+                <span style={styles.posCashLabel}>Pagó con (Efectivo):</span>
+                <input type="number" min="0" value={pago} onChange={(e) => setPago(parseFloat(e.target.value) || 0)} onBlur={calcularCambio} style={styles.posCashInput} />
+              </div>
+              <div style={styles.posDenomRow}>
+                <button onClick={() => { setPago(total); setCambio(0); }} style={styles.posDenom}>Exacto</button>
+                {[1000, 2000, 5000, 10000].map((m) => (
+                  <button key={m} onClick={() => { const nuevo = pago + m; setPago(nuevo); setCambio(nuevo - total); }} style={styles.posDenom}>+{m.toLocaleString('es-AR')}</button>
+                ))}
+              </div>
+              {pago > 0 && (
+                <div style={cambio >= 0 ? styles.posCambioOk : styles.posCambioWarn}>
+                  <span className="material-symbols-outlined" style={styles.posCambioIcon}>{cambio >= 0 ? 'payout' : 'warning'}</span>
+                  <span>{cambio >= 0 ? `CAMBIO ${fmtPeso(cambio)}` : `FALTA ${fmtPeso(Math.abs(cambio))}`}</span>
                 </div>
-                {pago > 0 && (
-                  <div style={styles.summaryRow}>
-                    <span>{cambio >= 0 ? 'Cambio' : 'Falta'}</span>
-                    <span style={{ color: cambio >= 0 ? '#1294F2' : '#E53935', fontWeight: '600' }}>
-                      ${Math.abs(cambio).toFixed(2)}
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
-
-            {/* CC con entrega parcial */}
-            {tipoPago === 'cuenta_corriente' && (
-              <>
-                <div style={styles.summaryRow}>
-                  <span>Entrega efectivo</span>
-                  <input type="number" min="0" max={total} step="0.01" value={entregaEfectivo}
-                    onChange={(e) => setEntregaEfectivo(parseFloat(e.target.value) || 0)}
-                    style={styles.descInput} />
-                </div>
-                {Number(entregaEfectivo) > 0 && (
-                  <div style={styles.summaryRow}>
-                    <span>A CC</span>
-                    <span style={{ color: '#FF6B35', fontWeight: '600' }}>
-                      ${(total - Number(entregaEfectivo)).toFixed(2)}
-                    </span>
-                  </div>
-                )}
-                {clienteSeleccionado && (
-                  <div style={styles.summaryRow}>
-                    <span>Nuevo saldo CC</span>
-                    <span style={{ color: '#FF6B35', fontWeight: '600' }}>
-                      ${(parseFloat(clienteSeleccionado.saldo_cuenta_corriente) + saldoPendienteCC).toFixed(2)}
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
-
-            <div style={styles.actionBtns}>
-              {tipoPago === 'qr' ? (
-                <button onClick={() => setShowQR(true)}
-                  style={styles.qrBtn} disabled={productosVenta.length === 0 || total <= 0}>
-                  📱 Pagar con QR (${total.toFixed(2)})
-                </button>
-              ) : (
-                <button onClick={emitirTicket} style={styles.emitBtn}>
-                  Emitir Ticket (F4)
-                </button>
               )}
+            </div>
+          )}
+
+          {/* CC parcial */}
+          {tipoPago === 'cuenta_corriente' && (
+            <div style={styles.posCash}>
+              <div style={styles.posCashRow}>
+                <span style={styles.posCashLabel}>Entrega efectivo</span>
+                <input type="number" min="0" max={total} step="0.01" value={entregaEfectivo} onChange={(e) => setEntregaEfectivo(parseFloat(e.target.value) || 0)} style={styles.posCashInput} />
+              </div>
+              {Number(entregaEfectivo) > 0 && (
+                <div style={styles.posTotRow}>
+                  <span>A CC</span>
+                  <span style={{ ...styles.posTotValue, color: 'var(--offer)' }}>{fmtPeso(total - Number(entregaEfectivo))}</span>
+                </div>
+              )}
+              {clienteSeleccionado && (
+                <div style={styles.posTotRow}>
+                  <span>Nuevo saldo CC</span>
+                  <span style={{ ...styles.posTotValue, color: 'var(--offer)' }}>{fmtPeso(parseFloat(clienteSeleccionado.saldo_cuenta_corriente) + saldoPendienteCC)}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Acciones */}
+          <div style={styles.posActions}>
+            {tipoPago === 'qr' ? (
+              <button onClick={() => setShowQR(true)} style={styles.emitBtn} disabled={productosVenta.length === 0 || total <= 0}>
+                <span className="material-symbols-outlined" style={styles.posActionIcon}>qr_code_scanner</span>
+                Pagar con QR ({fmtPeso(total)})
+              </button>
+            ) : (
+              <button onClick={emitirTicket} style={styles.emitBtn}>
+                Emitir Ticket <kbd style={styles.posEmitKbd}>F4</kbd>
+              </button>
+            )}
+            <div style={styles.posSecondaryRow}>
               <button onClick={() => setShowTickets(true)} style={styles.secondaryBtn}>Ver Tickets</button>
-              {whatsappData && (
-                <div style={{ marginTop: '0.5rem' }}>
-                  <WhatsAppButton telefono={whatsappData.telefono} mensaje={whatsappData.mensaje} texto="Enviar por WhatsApp" />
-                </div>
-              )}
               {facturacionPendiente && (
-                <button
-                  onClick={() => handleFacturar(facturacionPendiente)}
-                  style={styles.facturarBtn}
-                  disabled={facturacionCargando}
-                >
+                <button onClick={() => handleFacturar(facturacionPendiente)} style={styles.facturarBtn} disabled={facturacionCargando}>
                   {facturacionCargando ? '⏳ Facturando...' : '📄 Facturar (CAE)'}
                 </button>
               )}
             </div>
+            {whatsappData && (
+              <div style={{ marginTop: '0.5rem' }}>
+                <WhatsAppButton telefono={whatsappData.telefono} mensaje={whatsappData.mensaje} texto="Enviar por WhatsApp" />
+              </div>
+            )}
           </div>
-        </div>
-      </div>
+        </aside>
+      </main>
 
       {/* Modal Tickets */}
       {showTickets && (
@@ -916,99 +988,448 @@ const Ventas = () => {
 };
 
 const styles = {
-  page: { padding: '0.75rem 1.5rem' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' },
-  title: { fontSize: '1.5rem', fontWeight: '700', color: '#273444', margin: 0 },
-  shortcutHint: { fontSize: '0.6875rem', color: '#667085', marginTop: '0.125rem' },
-  headerRight: { display: 'flex', alignItems: 'center', gap: '0.75rem' },
-  listaSelector: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.125rem' },
-  listaLabel: { fontSize: '0.625rem', fontWeight: '600', color: '#667085', textTransform: 'uppercase' },
-  listaBtns: { display: 'flex', gap: '0.25rem' },
-  listaBtnActive: { padding: '0.375rem 0.75rem', borderRadius: '0.375rem', border: '2px solid #1294F2', background: '#E8F4FD', color: '#1294F2', fontWeight: '700', fontSize: '0.8125rem', cursor: 'pointer' },
-  listaBtnInactive: { padding: '0.375rem 0.75rem', borderRadius: '0.375rem', border: '2px solid #E6EDF5', background: 'white', color: '#667085', fontWeight: '500', fontSize: '0.8125rem', cursor: 'pointer' },
-  backBtn: { padding: '0.5rem 1rem', borderRadius: '14px', border: '1px solid #E6EDF5', background: 'white', color: '#667085', fontSize: '0.8125rem', fontWeight: '500', cursor: 'pointer' },
+  /* ── POS ROOT (full-bleed, sin Navbar/Footer globales) ── */
+  posRoot: {
+    height: '100vh',
+    display: 'flex',
+    flexDirection: 'column',
+    background: 'var(--bg)',
+    fontFamily: 'var(--font-sans)',
+    color: 'var(--text)',
+    overflow: 'hidden',
+  },
 
-  /* Búsqueda unificada */
-  searchBar: { position: 'relative', marginBottom: '1rem' },
-  searchInputWrap: { display: 'flex', alignItems: 'center', background: 'white', border: '2px solid #E6EDF5', borderRadius: '20px', padding: '0 1.25rem', transition: 'border-color 0.2s' },
-  searchIcon: { fontSize: '1.5rem', marginRight: '0.75rem', color: '#667085' },
-  searchInput: { flex: 1, padding: '1rem 0', border: 'none', fontSize: '1.125rem', outline: 'none', background: 'transparent' },
-  searchHint: { fontSize: '0.6875rem', color: '#667085', whiteSpace: 'nowrap', marginLeft: '0.5rem' },
-  dropdown: { position: 'absolute', top: '100%', left: 0, right: 0, background: 'white', border: '1px solid #E6EDF5', borderRadius: '0 0 20px 20px', boxShadow: '0 8px 24px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: '300px', overflowY: 'auto' },
-  dropdownItem: { display: 'flex', justifyContent: 'space-between', width: '100%', padding: '0.75rem 1rem', background: 'white', border: 'none', borderBottom: '1px solid #F5F8FC', fontSize: '0.875rem', cursor: 'pointer', textAlign: 'left' },
-  dropdownName: { color: '#273444' },
-  dropdownPrice: { color: '#1294F2', fontWeight: '700' },
+  /* ── TOP BAR ── */
+  posTopBar: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '1rem',
+    padding: '0.625rem 1.25rem',
+    background: 'var(--card)',
+    borderBottom: '1px solid var(--border)',
+    minHeight: '60px',
+    flexShrink: 0,
+  },
+  posTopLeft: { display: 'flex', alignItems: 'center', gap: '1.5rem', minWidth: 0 },
+  posBrand: { display: 'flex', alignItems: 'center', gap: '0.625rem' },
+  posBrandLogo: {
+    width: '38px',
+    height: '38px',
+    borderRadius: '10px',
+    background: 'var(--primary-grad)',
+    color: 'var(--white)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontWeight: '800',
+    fontSize: '1.125rem',
+    boxShadow: '0 2px 8px var(--shadow-input)',
+  },
+  posBrandText: { display: 'flex', flexDirection: 'column', lineHeight: 1.15 },
+  posBrandTitle: { fontWeight: '700', fontSize: '0.9375rem', color: 'var(--text)' },
+  posBrandSub: { fontSize: '0.6875rem', color: 'var(--text-light)' },
+  posNav: { display: 'flex', alignItems: 'center', gap: '0.25rem', overflowX: 'auto', scrollbarWidth: 'none' },
+  posNavItemActive: {
+    padding: '0.45rem 0.75rem',
+    borderRadius: '10px',
+    background: 'var(--bg-soft)',
+    color: 'var(--primary)',
+    border: '1px solid var(--border)',
+    fontSize: '0.8125rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.375rem',
+    whiteSpace: 'nowrap',
+  },
+  posNavItem: {
+    padding: '0.45rem 0.75rem',
+    borderRadius: '10px',
+    background: 'transparent',
+    color: 'var(--text-light)',
+    border: '1px solid transparent',
+    fontSize: '0.8125rem',
+    fontWeight: '500',
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+  },
+  posKbd: {
+    fontFamily: 'var(--font-mono)',
+    fontSize: '0.625rem',
+    padding: '0.125rem 0.375rem',
+    borderRadius: '6px',
+    background: 'var(--card)',
+    border: '1px solid var(--border)',
+    color: 'var(--text-light)',
+    boxShadow: '0 1px 2px var(--shadow-soft)',
+  },
+  posTopRight: { display: 'flex', alignItems: 'center', gap: '0.875rem', flexShrink: 0 },
+  posListaWrap: { display: 'flex', alignItems: 'center', gap: '0.5rem' },
+  posListaLabel: {
+    fontSize: '0.6875rem',
+    fontWeight: '600',
+    color: 'var(--text-light)',
+    textTransform: 'uppercase',
+    letterSpacing: '0.05em',
+  },
+  posListaBtns: { display: 'flex', gap: '0.25rem', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.1875rem' },
+  posListaBtnActive: { padding: '0.25rem 0.625rem', borderRadius: '8px', background: 'var(--primary)', color: 'var(--white)', border: 'none', fontWeight: '700', fontSize: '0.75rem', cursor: 'pointer' },
+  posListaBtn: { padding: '0.25rem 0.625rem', borderRadius: '8px', background: 'transparent', color: 'var(--text-light)', border: 'none', fontWeight: '500', fontSize: '0.75rem', cursor: 'pointer' },
+  posIcons: { display: 'flex', alignItems: 'center', gap: '0.25rem' },
+  posIcon: { fontSize: '20px', color: 'var(--text-light)', padding: '0.375rem', borderRadius: '8px', cursor: 'pointer' },
+  posUserBadge: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+    padding: '0.25rem 0.625rem 0.25rem 0.25rem',
+    borderRadius: '999px',
+    border: '1px solid var(--border)',
+    background: 'var(--card)',
+    cursor: 'pointer',
+  },
+  posUserAvatar: {
+    width: '30px',
+    height: '30px',
+    borderRadius: '999px',
+    background: 'var(--nav-grad)',
+    color: 'var(--white)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontWeight: '700',
+    fontSize: '0.6875rem',
+  },
+  posUserText: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.1 },
+  posUserName: { fontSize: '0.75rem', fontWeight: '600', color: 'var(--text)' },
+  posUserRole: { fontSize: '0.625rem', color: 'var(--text-light)' },
+  posSalir: {
+    padding: '0.5rem 1rem',
+    borderRadius: '10px',
+    border: '1px solid var(--border)',
+    background: 'var(--card)',
+    color: 'var(--text-light)',
+    fontSize: '0.8125rem',
+    fontWeight: '500',
+    cursor: 'pointer',
+  },
 
-  /* Layout principal */
-  mainLayout: { display: 'grid', gridTemplateColumns: '1fr 300px', gap: '0.75rem', alignItems: 'start' },
-  centerCol: { display: 'flex', flexDirection: 'column', gap: '1rem' },
-  rightCol: { display: 'flex', flexDirection: 'column', gap: '1rem', position: 'sticky', top: '72px' },
+  /* ── HOTKEY BAR ── */
+  posHotkeyBar: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '1rem',
+    padding: '0.375rem 1.25rem',
+    background: 'var(--card)',
+    borderBottom: '1px solid var(--border)',
+    flexShrink: 0,
+  },
+  posHotkeys: { display: 'flex', alignItems: 'center', gap: '0.875rem' },
+  posHotkey: { display: 'inline-flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.6875rem', color: 'var(--text-light)', fontWeight: '500' },
+  posHotkeyPrimary: { display: 'inline-flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.6875rem', color: 'var(--primary)', fontWeight: '700' },
+  posKbdPrimary: {
+    fontFamily: 'var(--font-mono)',
+    fontSize: '0.625rem',
+    padding: '0.125rem 0.375rem',
+    borderRadius: '6px',
+    background: 'var(--primary)',
+    color: 'var(--white)',
+    boxShadow: '0 1px 2px var(--shadow-input)',
+  },
+  posKbdDanger: {
+    fontFamily: 'var(--font-mono)',
+    fontSize: '0.625rem',
+    padding: '0.125rem 0.375rem',
+    borderRadius: '6px',
+    background: 'var(--error-bg)',
+    border: '1px solid var(--error-border)',
+    color: 'var(--error)',
+  },
+  posStatus: { display: 'flex', alignItems: 'center', gap: '1rem' },
+  posStatusOnline: { display: 'inline-flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.6875rem', color: 'var(--text-light)' },
+  posStatusDot: { width: '8px', height: '8px', borderRadius: '999px', background: 'var(--success)', boxShadow: '0 0 0 3px var(--success-bg)' },
+  posPrinter: { fontSize: '0.6875rem', color: 'var(--text-light)' },
 
-  /* Productos grandes (centro) */
-  productCard: { background: 'white', borderRadius: '20px', border: '1px solid #E6EDF5', padding: '1rem', minHeight: '300px' },
-  productCardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' },
-  productCardTitle: { fontSize: '0.9375rem', fontWeight: '600', color: '#273444', margin: 0 },
-  clearBtn: { fontSize: '0.6875rem', padding: '0.25rem 0.5rem', background: '#fef2f2', color: '#E53935', border: '1px solid #fecaca', borderRadius: '0.25rem', cursor: 'pointer' },
-  emptyProductList: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 0', color: '#667085' },
-  emptyIcon: { fontSize: '3rem', marginBottom: '0.75rem' },
-  emptyText: { fontSize: '1rem', margin: 0 },
-  bigProductList: { display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: 'calc(100vh - 260px)', overflowY: 'auto', scrollBehavior: 'smooth', paddingRight: '0.25rem' },
-  bigProductRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: '#F5F8FC', borderRadius: '14px', border: '1px solid #f0f0f0' },
-  bigProductInfo: { display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 },
-  bigProductName: { fontWeight: '700', fontSize: '1.25rem', color: '#273444' },
-  bigProductMeta: { display: 'flex', alignItems: 'center', gap: '0.5rem' },
-  bigProductRight: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.375rem', marginLeft: '1rem' },
-  bigProductSubtotal: { fontWeight: '800', fontSize: '1.375rem', color: '#1294F2' },
-  priceInput: { width: '90px', padding: '0.5rem 0.625rem', border: '1px solid #E6EDF5', borderRadius: '0.375rem', fontSize: '1rem', outline: 'none', background: 'white', textAlign: 'right' },
-  xLabel: { fontSize: '0.875rem', color: '#667085' },
-  qtyInput: { width: '56px', padding: '0.5rem', border: '1px solid #E6EDF5', borderRadius: '0.375rem', fontSize: '1rem', textAlign: 'center', outline: 'none' },
-  variableBadge: { fontSize: '0.5625rem', background: '#fef3c7', color: '#92400e', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '600', textTransform: 'uppercase' },
-  removeBtn: { width: '32px', height: '32px', borderRadius: '0.375rem', border: 'none', background: '#fef2f2', color: '#E53935', fontSize: '0.875rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  /* ── MAIN LAYOUT 70/30 ── */
+  posMain: { flex: 1, display: 'flex', minHeight: 0, padding: '1.25rem', gap: '1.25rem' },
+  posLeft: { flex: 1, display: 'flex', flexDirection: 'column', gap: '0.875rem', minWidth: 0 },
 
-  /* Cards genéricas */
-  card: { background: 'white', borderRadius: '20px', border: '1px solid #E6EDF5', padding: '0.875rem' },
-  cardTitle: { fontSize: '0.8125rem', fontWeight: '600', color: '#273444', marginBottom: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.025em' },
+  /* ── OMNIBOX ── */
+  posOmnibox: { position: 'relative' },
+  posOmniWrap: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+    background: 'var(--card)',
+    border: '1px solid var(--border)',
+    borderRadius: '14px',
+    padding: '0.25rem 1rem',
+    boxShadow: 'var(--shadow-card)',
+    transition: 'border-color 0.15s, box-shadow 0.15s',
+  },
+  posOmniIcon: { fontSize: '24px', color: 'var(--primary)' },
+  posOmniInput: { flex: 1, padding: '0.75rem 0', border: 'none', fontSize: '1rem', outline: 'none', background: 'transparent', color: 'var(--text)', minWidth: 0 },
+  posOmniHint: { fontSize: '0.6875rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' },
+  posOmniIconSm: { fontSize: '16px' },
+  posPesable: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.375rem',
+    padding: '0.375rem 0.75rem',
+    borderRadius: '10px',
+    border: '1px solid var(--border)',
+    background: 'var(--card)',
+    color: 'var(--text-light)',
+    fontSize: '0.8125rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+  },
+  posPesableActive: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.375rem',
+    padding: '0.375rem 0.75rem',
+    borderRadius: '10px',
+    border: '1px solid var(--primary)',
+    background: 'var(--bg-soft)',
+    color: 'var(--primary)',
+    fontSize: '0.8125rem',
+    fontWeight: '700',
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+  },
 
-  /* Pago */
-  fieldGroup: { marginBottom: '0.75rem' },
-  label: { display: 'block', fontSize: '0.6875rem', fontWeight: '600', color: '#667085', marginBottom: '0.375rem', textTransform: 'uppercase' },
-  radioRow: { display: 'flex', gap: '0.375rem' },
-  radioActive: { flex: 1, padding: '0.5rem', border: '2px solid #1294F2', borderRadius: '14px', background: '#E8F4FD', color: '#1294F2', fontWeight: '600', fontSize: '0.8125rem', cursor: 'pointer' },
-  radioActiveCC: { flex: 1, padding: '0.5rem', border: '2px solid #FF6B35', borderRadius: '14px', background: '#fff7ed', color: '#E55A2B', fontWeight: '600', fontSize: '0.8125rem', cursor: 'pointer' },
-  radioActiveQR: { flex: 1, padding: '0.5rem', border: '2px solid #1294F2', borderRadius: '14px', background: '#eff6ff', color: '#0B89FF', fontWeight: '600', fontSize: '0.8125rem', cursor: 'pointer' },
-  radioInactive: { flex: 1, padding: '0.5rem', border: '2px solid #E6EDF5', borderRadius: '14px', background: 'white', color: '#667085', fontWeight: '500', fontSize: '0.8125rem', cursor: 'pointer' },
-  select: { width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #E6EDF5', borderRadius: '14px', fontSize: '0.8125rem', outline: 'none', background: 'white' },
-  clientInfo: { marginTop: '0.5rem', padding: '0.5rem', background: '#F5F8FC', borderRadius: '0.375rem', fontSize: '0.75rem', color: '#273444' },
+  /* ── DROPDOWN ── */
+  dropdown: { position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '14px', boxShadow: 'var(--shadow-card)', zIndex: 50, maxHeight: '300px', overflowY: 'auto' },
+  dropdownItem: { display: 'flex', justifyContent: 'space-between', width: '100%', padding: '0.75rem 1rem', background: 'var(--card)', border: 'none', borderBottom: '1px solid var(--border)', fontSize: '0.875rem', cursor: 'pointer', textAlign: 'left' },
+  dropdownName: { color: 'var(--text)' },
+  dropdownPrice: { color: 'var(--primary)', fontWeight: '700' },
 
-  /* Resumen */
-  summaryCard: { border: '2px solid #1294F2' },
-  summaryRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.375rem 0', borderBottom: '1px solid #F5F8FC', fontSize: '0.8125rem', color: '#667085' },
-  summaryRowTotal: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.625rem 0', borderBottom: '2px solid #E6EDF5', fontSize: '1rem', fontWeight: '600', color: '#273444' },
-  totalAmount: { fontSize: '1.75rem', fontWeight: '800', color: '#1294F2' },
-  descInput: { width: '80px', padding: '0.25rem 0.5rem', border: '1px solid #E6EDF5', borderRadius: '0.375rem', fontSize: '0.8125rem', textAlign: 'right', outline: 'none' },
-  actionBtns: { display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem' },
-  emitBtn: { width: '100%', padding: '0.75rem', background: 'linear-gradient(135deg, #1294F2, #1294F2)', color: 'white', border: 'none', borderRadius: '14px', fontWeight: '700', fontSize: '0.9375rem', cursor: 'pointer', boxShadow: '0 2px 8px rgba(18, 148, 242, 0.3)' },
-  qrBtn: { width: '100%', padding: '0.75rem', background: 'linear-gradient(135deg, #1294F2, #0B89FF)', color: 'white', border: 'none', borderRadius: '14px', fontWeight: '700', fontSize: '0.9375rem', cursor: 'pointer', boxShadow: '0 2px 8px rgba(18, 148, 242, 0.3)' },
-  secondaryBtn: { width: '100%', padding: '0.5rem', background: 'white', color: '#667085', border: '1px solid #E6EDF5', borderRadius: '14px', fontWeight: '500', fontSize: '0.75rem', cursor: 'pointer' },
-  facturarBtn: { width: '100%', padding: '0.625rem', background: 'linear-gradient(135deg, #1FB954, #16a34a)', color: 'white', border: 'none', borderRadius: '14px', fontWeight: '700', fontSize: '0.8125rem', cursor: 'pointer', boxShadow: '0 2px 8px rgba(31, 185, 84, 0.3)', marginTop: '0.5rem' },
+  /* ── TICKET CARD ── */
+  posTicketCard: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    background: 'var(--card)',
+    borderRadius: '16px',
+    border: '1px solid var(--border)',
+    boxShadow: 'var(--shadow-card)',
+    overflow: 'hidden',
+    minHeight: 0,
+  },
+  posTicketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.875rem 1.125rem', borderBottom: '1px solid var(--border)' },
+  posTicketTitleWrap: { display: 'flex', alignItems: 'center', gap: '0.5rem' },
+  posTicketTitle: { fontSize: '0.9375rem', fontWeight: '700', color: 'var(--text)', margin: 0 },
+  posCountBadge: {
+    minWidth: '1.5rem',
+    padding: '0.125rem 0.5rem',
+    borderRadius: '999px',
+    background: 'var(--primary)',
+    color: 'var(--white)',
+    fontSize: '0.75rem',
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  posOrderHint: { fontSize: '0.625rem', color: 'var(--text-muted)' },
+  posEmpty: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.625rem', padding: '3rem 1rem', color: 'var(--text-muted)', minHeight: '180px' },
+  posEmptyIcon: { fontSize: '48px', color: 'var(--border-strong)' },
+  posEmptyText: { fontSize: '0.875rem', margin: 0 },
+  posTableWrap: { flex: 1, overflowY: 'auto', scrollBehavior: 'smooth', minHeight: 0 },
+  posTable: { width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem' },
+  posTh: { textAlign: 'left', padding: '0.625rem 0.875rem', fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', fontWeight: '600', borderBottom: '1px solid var(--border)', background: 'var(--bg-input)', position: 'sticky', top: 0 },
+  posThCant: { textAlign: 'center', padding: '0.625rem 0.875rem', fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', fontWeight: '600', borderBottom: '1px solid var(--border)', background: 'var(--bg-input)', position: 'sticky', top: 0 },
+  posThRight: { textAlign: 'right', padding: '0.625rem 0.875rem', fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', fontWeight: '600', borderBottom: '1px solid var(--border)', background: 'var(--bg-input)', position: 'sticky', top: 0 },
+  posTr: { borderBottom: '1px solid var(--border)', transition: 'background 0.1s' },
+  posTdIndex: { padding: '0.625rem 0.875rem', color: 'var(--text-muted)', fontSize: '0.6875rem', width: '2rem' },
+  posTdDesc: { padding: '0.625rem 0.875rem' },
+  posProdName: { fontWeight: '600', color: 'var(--text)', fontSize: '0.8125rem' },
+  variableBadge: { marginLeft: '0.375rem', fontSize: '0.5rem', background: 'var(--warn-bg)', color: 'var(--warn-text)', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', textTransform: 'uppercase' },
+  posTdCant: { padding: '0.625rem 0.875rem', textAlign: 'center' },
+  posStepper: { display: 'inline-flex', alignItems: 'center', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--card)', overflow: 'hidden' },
+  posStepBtn: { width: '28px', height: '28px', border: 'none', background: 'var(--bg-soft)', color: 'var(--text)', fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  qtyInputInline: { width: '44px', border: 'none', textAlign: 'center', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', outline: 'none', background: 'var(--card)' },
+  posTdRight: { padding: '0.625rem 0.875rem', textAlign: 'right' },
+  priceInputInline: { width: '88px', padding: '0.375rem 0.5rem', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.8125rem', textAlign: 'right', outline: 'none', background: 'var(--bg-input)', color: 'var(--text)', fontFamily: 'var(--font-mono)' },
+  posTdSubtotal: { padding: '0.625rem 0.875rem', textAlign: 'right', fontWeight: '700', color: 'var(--text)', whiteSpace: 'nowrap' },
+  posTdDel: { padding: '0.625rem 0.875rem', textAlign: 'right', width: '3rem' },
+  removeBtn: { width: '28px', height: '28px', borderRadius: '8px', border: 'none', background: 'var(--error-bg)', color: 'var(--error)', fontSize: '0.8125rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+
+  posTicketFooter: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.875rem', padding: '0.75rem 1.125rem', borderTop: '1px solid var(--border)', background: 'var(--bg-input)' },
+  posDiscWrap: { display: 'flex', alignItems: 'center', gap: '0.5rem' },
+  posDiscLabel: { fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-light)' },
+  posDiscInputWrap: { position: 'relative', display: 'flex', alignItems: 'center' },
+  posDiscInput: { width: '64px', padding: '0.375rem 1.5rem 0.375rem 0.5rem', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.75rem', textAlign: 'right', outline: 'none', background: 'var(--card)', color: 'var(--text)', fontFamily: 'var(--font-mono)' },
+  posDiscSuffix: { position: 'absolute', right: '0.5rem', fontSize: '0.6875rem', color: 'var(--text-muted)', pointerEvents: 'none' },
+  posClearBtn: { padding: '0.5rem 0.875rem', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--card)', color: 'var(--error)', fontSize: '0.75rem', fontWeight: '600', cursor: 'pointer' },
+
+  /* ── RIGHT DOCK ── */
+  posRight: { width: '400px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '0.875rem', overflowY: 'auto', minHeight: 0 },
+  posSection: { background: 'var(--card)', borderRadius: '16px', border: '1px solid var(--border)', padding: '1rem', boxShadow: 'var(--shadow-card)' },
+  posSectionLabel: { display: 'block', fontSize: '0.625rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.625rem' },
+  posPayGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' },
+  posPayActive: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '0.125rem',
+    padding: '0.625rem 0.75rem',
+    borderRadius: '12px',
+    border: '2px solid var(--primary)',
+    background: 'var(--bg-soft)',
+    cursor: 'pointer',
+    textAlign: 'left',
+  },
+  posPayActiveCC: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '0.125rem',
+    padding: '0.625rem 0.75rem',
+    borderRadius: '12px',
+    border: '2px solid var(--offer)',
+    background: 'var(--offer-bg)',
+    cursor: 'pointer',
+    textAlign: 'left',
+  },
+  posPayActiveQR: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '0.125rem',
+    padding: '0.625rem 0.75rem',
+    borderRadius: '12px',
+    border: '2px solid var(--success)',
+    background: 'var(--success-bg)',
+    cursor: 'pointer',
+    textAlign: 'left',
+  },
+  posPayInactive: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '0.125rem',
+    padding: '0.625rem 0.75rem',
+    borderRadius: '12px',
+    border: '1px solid var(--border)',
+    background: 'var(--card)',
+    cursor: 'pointer',
+    textAlign: 'left',
+    opacity: 0.85,
+  },
+  posPayIcon: { fontSize: '20px', color: 'var(--primary)' },
+  posPayTitle: { fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text)' },
+  posPaySub: { fontSize: '0.625rem', color: 'var(--text-light)' },
+
+  posFieldGroup: { marginTop: '0.75rem' },
+  posLabel: { display: 'block', fontSize: '0.6875rem', fontWeight: '600', color: 'var(--text-light)', marginBottom: '0.375rem', textTransform: 'uppercase' },
+  posSelect: { width: '100%', padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '10px', fontSize: '0.8125rem', outline: 'none', background: 'var(--card)' },
+  clientInfo: { marginTop: '0.5rem', padding: '0.5rem', background: 'var(--bg)', borderRadius: '8px', fontSize: '0.75rem', color: 'var(--text)' },
+
+  posTotalsCard: { background: 'var(--card)', borderRadius: '16px', border: '1px solid var(--border)', padding: '1rem', boxShadow: 'var(--shadow-card)' },
+  posTotRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.3rem 0', fontSize: '0.8125rem', color: 'var(--text-light)' },
+  posTotValue: { fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', fontFamily: 'var(--font-mono)' },
+  posTotValueMuted: { fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' },
+  posTotTotal: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '0.5rem', paddingTop: '0.75rem', borderTop: '2px solid var(--border)' },
+  posTotTotalLabel: { fontSize: '0.875rem', fontWeight: '800', color: 'var(--text)', textTransform: 'uppercase', letterSpacing: '0.05em' },
+  posTotTotalValue: { fontSize: '2rem', fontWeight: '800', color: 'var(--primary)', fontFamily: 'var(--font-sans)', lineHeight: 1 },
+
+  posCash: { background: 'var(--card)', borderRadius: '16px', border: '1px solid var(--border)', padding: '1rem', boxShadow: 'var(--shadow-card)', display: 'flex', flexDirection: 'column', gap: '0.625rem' },
+  posCashRow: { display: 'flex', alignItems: 'center', gap: '0.625rem' },
+  posCashLabel: { fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-light)', whiteSpace: 'nowrap' },
+  posCashInput: {
+    flex: 1,
+    padding: '0.625rem 0.75rem',
+    border: '1px solid var(--border)',
+    borderRadius: '10px',
+    fontSize: '1rem',
+    fontWeight: '700',
+    fontFamily: 'var(--font-mono)',
+    textAlign: 'right',
+    outline: 'none',
+    background: 'var(--bg-input)',
+    color: 'var(--text)',
+  },
+  posDenomRow: { display: 'flex', flexWrap: 'wrap', gap: '0.375rem' },
+  posDenom: {
+    padding: '0.375rem 0.625rem',
+    borderRadius: '8px',
+    border: '1px solid var(--border)',
+    background: 'var(--card)',
+    color: 'var(--text-light)',
+    fontSize: '0.75rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+  },
+  posCambioOk: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '0.375rem',
+    padding: '0.625rem',
+    borderRadius: '10px',
+    background: 'var(--success-bg)',
+    color: 'var(--success)',
+    fontSize: '0.9375rem',
+    fontWeight: '800',
+  },
+  posCambioWarn: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '0.375rem',
+    padding: '0.625rem',
+    borderRadius: '10px',
+    background: 'var(--error-bg)',
+    color: 'var(--error)',
+    fontSize: '0.9375rem',
+    fontWeight: '800',
+  },
+  posCambioIcon: { fontSize: '20px' },
+
+  /* ── ACCIONES ── */
+  posActions: { display: 'flex', flexDirection: 'column', gap: '0.5rem' },
+  emitBtn: {
+    width: '100%',
+    padding: '0.875rem',
+    background: 'var(--primary-grad)',
+    color: 'var(--white)',
+    border: 'none',
+    borderRadius: '12px',
+    fontWeight: '700',
+    fontSize: '0.9375rem',
+    cursor: 'pointer',
+    boxShadow: '0 4px 14px var(--shadow-input)',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '0.5rem',
+  },
+  posEmitKbd: { fontFamily: 'var(--font-mono)', fontSize: '0.625rem', padding: '0.125rem 0.375rem', borderRadius: '6px', background: 'rgba(255,255,255,0.2)', color: 'var(--white)' },
+  posActionIcon: { fontSize: '20px' },
+  posSecondaryRow: { display: 'flex', gap: '0.5rem' },
+  secondaryBtn: { flex: 1, padding: '0.625rem', background: 'var(--card)', color: 'var(--text-light)', border: '1px solid var(--border)', borderRadius: '10px', fontWeight: '600', fontSize: '0.8125rem', cursor: 'pointer' },
+  facturarBtn: { flex: 1, padding: '0.625rem', background: 'var(--success-grad)', color: 'var(--white)', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '0.8125rem', cursor: 'pointer', boxShadow: '0 2px 8px var(--success-bg)' },
 
   /* Modal */
   modalOverlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, backdropFilter: 'blur(4px)' },
-  modal: { background: 'white', borderRadius: '20px', width: '90%', maxWidth: '500px', maxHeight: '80vh', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.15)' },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', borderBottom: '1px solid #E6EDF5' },
-  modalTitle: { fontSize: '1rem', fontWeight: '600', color: '#273444', margin: 0 },
-  modalClose: { width: '32px', height: '32px', borderRadius: '0.375rem', border: 'none', background: '#F5F8FC', color: '#667085', fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  modal: { background: 'var(--card)', borderRadius: '20px', width: '90%', maxWidth: '500px', maxHeight: '80vh', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.15)' },
+  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' },
+  modalTitle: { fontSize: '1rem', fontWeight: '600', color: 'var(--text)', margin: 0 },
+  modalClose: { width: '32px', height: '32px', borderRadius: '0.375rem', border: 'none', background: 'var(--bg)', color: 'var(--text-light)', fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   modalBody: { padding: '1rem 1.25rem', overflowY: 'auto', maxHeight: '60vh' },
-  ticketRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', borderRadius: '14px', border: '1px solid #F5F8FC', marginBottom: '0.5rem' },
-  ticketDate: { fontSize: '0.75rem', color: '#667085', margin: 0 },
-  ticketTotal: { fontSize: '1rem', fontWeight: '700', color: '#273444', margin: '0.125rem 0 0' },
-  ccBadge: { display: 'inline-block', fontSize: '0.5625rem', background: '#FF6B35', color: 'white', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', marginTop: '0.25rem' },
-  mpBadge: { display: 'inline-block', fontSize: '0.5625rem', background: '#1294F2', color: 'white', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', marginTop: '0.25rem' },
+  ticketRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', borderRadius: '14px', border: '1px solid var(--border)', marginBottom: '0.5rem' },
+  ticketDate: { fontSize: '0.75rem', color: 'var(--text-light)', margin: 0 },
+  ticketTotal: { fontSize: '1rem', fontWeight: '700', color: 'var(--text)', margin: '0.125rem 0 0' },
+  ccBadge: { display: 'inline-block', fontSize: '0.5625rem', background: 'var(--offer)', color: 'white', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', marginTop: '0.25rem' },
+  mpBadge: { display: 'inline-block', fontSize: '0.5625rem', background: 'var(--primary)', color: 'white', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', marginTop: '0.25rem' },
   partialBadge: { display: 'inline-block', fontSize: '0.5625rem', background: '#8b5cf6', color: 'white', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', marginTop: '0.25rem' },
-  caeBadge: { display: 'inline-block', fontSize: '0.5rem', background: '#1FB954', color: 'white', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', marginTop: '0.25rem', fontFamily: 'monospace' },
-  facturarSmallBtn: { padding: '0.375rem 0.75rem', background: '#1FB954', color: 'white', border: 'none', borderRadius: '0.375rem', fontSize: '0.6875rem', fontWeight: '600', cursor: 'pointer' },
-  reprintBtn: { padding: '0.375rem 0.75rem', background: '#E8F4FD', color: '#1294F2', border: '1px solid #D0ECFF', borderRadius: '0.375rem', fontSize: '0.6875rem', fontWeight: '600', cursor: 'pointer' },
-  emptyMsg: { color: '#667085', fontSize: '0.8125rem', textAlign: 'center', padding: '1.5rem 0' },
+  caeBadge: { display: 'inline-block', fontSize: '0.5rem', background: 'var(--success)', color: 'white', padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontWeight: '700', marginTop: '0.25rem', fontFamily: 'monospace' },
+  facturarSmallBtn: { padding: '0.375rem 0.75rem', background: 'var(--success)', color: 'white', border: 'none', borderRadius: '0.375rem', fontSize: '0.6875rem', fontWeight: '600', cursor: 'pointer' },
+  reprintBtn: { padding: '0.375rem 0.75rem', background: 'var(--bg-soft)', color: 'var(--primary)', border: '1px solid var(--border)', borderRadius: '0.375rem', fontSize: '0.6875rem', fontWeight: '600', cursor: 'pointer' },
+  emptyMsg: { color: 'var(--text-light)', fontSize: '0.8125rem', textAlign: 'center', padding: '1.5rem 0' },
 };
 
 export default Ventas;

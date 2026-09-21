@@ -108,33 +108,33 @@ const Productos = () => {
 
 const styles = {
   page: { padding: '1.5rem', maxWidth: '1100px', margin: '0 auto' },
-  title: { fontSize: '1.5rem', fontWeight: '700', color: '#273444', marginBottom: '1.5rem' },
-  formCard: { background: 'white', borderRadius: '20px', border: '1px solid #E6EDF5', padding: '1.25rem', marginBottom: '1.5rem' },
+  title: { fontSize: '1.5rem', fontWeight: '700', color: 'var(--text)', marginBottom: '1.5rem' },
+  formCard: { background: 'var(--card)', borderRadius: '20px', border: '1px solid var(--border)', padding: '1.25rem', marginBottom: '1.5rem' },
   form: { display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'flex-end' },
   input: {
-    flex: '1 1 180px', padding: '0.625rem 0.875rem', border: '1px solid #E6EDF5', borderRadius: '14px',
+    flex: '1 1 180px', padding: '0.625rem 0.875rem', border: '1px solid var(--border)', borderRadius: '14px',
     fontSize: '0.8125rem', outline: 'none',
   },
   primaryBtn: {
-    padding: '0.625rem 1.25rem', background: 'linear-gradient(135deg, #1294F2, #1294F2)',
+    padding: '0.625rem 1.25rem', background: 'var(--primary-grad)',
     color: 'white', border: 'none', borderRadius: '14px', fontWeight: '600', fontSize: '0.8125rem', cursor: 'pointer',
     flex: '0 0 auto',
   },
-  tableCard: { background: 'white', borderRadius: '20px', border: '1px solid #E6EDF5', padding: '1.25rem', overflowX: 'auto' },
+  tableCard: { background: 'var(--card)', borderRadius: '20px', border: '1px solid var(--border)', padding: '1.25rem', overflowX: 'auto' },
   table: { width: '100%', borderCollapse: 'collapse' },
   th: {
     textAlign: 'left', padding: '0.625rem 0.75rem', fontSize: '0.75rem', fontWeight: '600',
-    color: '#667085', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '2px solid #E6EDF5',
+    color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '2px solid var(--border)',
   },
-  tr: { borderBottom: '1px solid #E6EDF5' },
-  td: { padding: '0.625rem 0.75rem', fontSize: '0.8125rem', color: '#273444' },
+  tr: { borderBottom: '1px solid var(--border)' },
+  td: { padding: '0.625rem 0.75rem', fontSize: '0.8125rem', color: 'var(--text)' },
   actions: { display: 'flex', gap: '0.375rem' },
   editBtn: {
-    padding: '0.25rem 0.5rem', background: '#E8F4FD', color: '#1294F2', border: '1px solid #D0ECFF',
+    padding: '0.25rem 0.5rem', background: 'var(--bg-soft)', color: 'var(--primary)', border: '1px solid var(--border)',
     borderRadius: '0.25rem', fontSize: '0.6875rem', fontWeight: '600', cursor: 'pointer',
   },
   deleteBtn: {
-    padding: '0.25rem 0.5rem', background: '#fef2f2', color: '#E53935', border: '1px solid #fecaca',
+    padding: '0.25rem 0.5rem', background: 'var(--error-bg)', color: 'var(--error)', border: '1px solid var(--error-border)',
     borderRadius: '0.25rem', fontSize: '0.6875rem', fontWeight: '600', cursor: 'pointer',
   },
 };

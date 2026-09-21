@@ -28,9 +28,9 @@ const PaymentResult = () => {
       <div style={styles.card} ref={cardRef}>
         <div style={{
           ...styles.iconWrap,
-          background: isSuccess ? 'linear-gradient(135deg, #D0ECFF, #D0ECFF)' : isPending
-            ? 'linear-gradient(135deg, #fef3c7, #fde68a)'
-            : 'linear-gradient(135deg, #fee2e2, #fecaca)',
+          background: isSuccess ? 'var(--success-bg)' : isPending
+            ? 'var(--warn-bg)'
+            : 'var(--error-bg)',
         }}>
           <span style={styles.icon}>
             {isSuccess ? '✓' : isPending ? '⏳' : '✕'}
@@ -75,7 +75,7 @@ const PaymentResult = () => {
             <span style={styles.detailLabel}>Estado</span>
             <span style={{
               ...styles.detailValue,
-              color: isSuccess ? '#1294F2' : isPending ? '#FFC107' : '#E53935',
+              color: isSuccess ? 'var(--primary)' : isPending ? 'var(--warning)' : 'var(--error)',
             }}>
               {isSuccess ? 'Aprobado' : isPending ? 'Pendiente' : 'Rechazado'}
             </span>
@@ -97,17 +97,17 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: '2rem 1.5rem',
-    background: '#F5F8FC',
+    background: 'var(--bg)',
   },
   card: {
-    background: 'white',
+    background: 'var(--card)',
     borderRadius: '20px',
     padding: '3rem 2rem',
     maxWidth: '420px',
     width: '100%',
     textAlign: 'center',
     boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
-    border: '1px solid #f0f0f0',
+    border: '1px solid var(--border)',
   },
   iconWrap: {
     width: '80px',
@@ -122,12 +122,12 @@ const styles = {
   title: {
     fontSize: '1.5rem',
     fontWeight: '800',
-    color: '#273444',
+    color: 'var(--text)',
     marginBottom: '0.5rem',
   },
   desc: {
     fontSize: '0.9rem',
-    color: '#667085',
+    color: 'var(--text-light)',
     lineHeight: '1.6',
     marginBottom: '1rem',
     maxWidth: '340px',
@@ -137,8 +137,8 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '0.75rem',
-    background: '#E8F4FD',
-    border: '1px solid #D0ECFF',
+    background: 'var(--bg-soft)',
+    border: '1px solid var(--border)',
     borderRadius: '12px',
     padding: '0.8rem 1rem',
     marginBottom: '1.5rem',
@@ -146,9 +146,9 @@ const styles = {
     margin: '0 auto 1.5rem',
   },
   infoIcon: { fontSize: '1.5rem' },
-  infoText: { fontSize: '0.8rem', color: '#081B2E', textAlign: 'left', margin: 0, lineHeight: '1.4' },
+  infoText: { fontSize: '0.8rem', color: 'var(--text)', textAlign: 'left', margin: 0, lineHeight: '1.4' },
   details: {
-    background: '#F5F8FC',
+    background: 'var(--bg)',
     borderRadius: '12px',
     padding: '1rem',
     marginBottom: '1.75rem',
@@ -159,12 +159,12 @@ const styles = {
     padding: '0.4rem 0',
     fontSize: '0.85rem',
   },
-  detailLabel: { color: '#667085' },
-  detailValue: { fontWeight: '600', color: '#273444' },
+  detailLabel: { color: 'var(--text-light)' },
+  detailValue: { fontWeight: '600', color: 'var(--text)' },
   btn: {
     display: 'inline-block',
     padding: '0.8rem 2rem',
-    background: 'linear-gradient(135deg, #1294F2, #1294F2)',
+    background: 'var(--primary-grad)',
     color: 'white',
     borderRadius: '12px',
     fontWeight: '600',
