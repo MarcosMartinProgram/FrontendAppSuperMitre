@@ -43,6 +43,8 @@ export const productosAPI = {
 export const rubrosAPI = {
   getAll: () => api.get('/api/rubros'),
   create: (rubro) => api.post('/api/rubros', rubro),
+  update: (id, rubro) => api.put(`/api/rubros/${id}`, rubro),
+  delete: (id) => api.delete(`/api/rubros/${id}`),
 };
 
 export const ticketsAPI = {
@@ -64,7 +66,7 @@ export const clientesAPI = {
 };
 
 export const reportesAPI = {
-  get: (tipo) => api.get(`/api/reportes/${tipo}`),
+  get: (tipo, params) => api.get(`/api/reportes/${tipo}`, { params }),
 };
 
 export const facturacionAPI = {
