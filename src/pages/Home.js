@@ -1,113 +1,29 @@
 import React, { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
 import Carousel from './Carousel';
 
 const Home = () => {
   const containerRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const heroOverlay = containerRef.current?.querySelector('.hero-overlay');
-      const heroTitle = containerRef.current?.querySelector('.hero-title');
-      const heroSub = containerRef.current?.querySelector('.hero-subtitle');
-      const heroCta = containerRef.current?.querySelector('.hero-cta');
-      const heroBadge = containerRef.current?.querySelector('.hero-badge');
-      const sectionTitles = containerRef.current?.querySelectorAll('.section-title-wrap');
-      const catCards = containerRef.current?.querySelectorAll('.cat-card');
-      const featureCards = containerRef.current?.querySelectorAll('.feat-card');
-      const ctaBox = containerRef.current?.querySelector('.final-cta');
-
-      gsap.set(heroOverlay, { opacity: 0 });
-      gsap.set(heroTitle, { opacity: 0, y: 60, skewY: 3 });
-      gsap.set(heroSub, { opacity: 0, y: 40 });
-      gsap.set(heroCta, { opacity: 0, y: 30, scale: 0.9 });
-      gsap.set(heroBadge, { opacity: 0, x: -30 });
-      if (sectionTitles) gsap.set(sectionTitles, { opacity: 0, y: 40 });
-      if (catCards) gsap.set(catCards, { opacity: 0, y: 50, scale: 0.92 });
-      if (featureCards) gsap.set(featureCards, { opacity: 0, y: 40 });
-      if (ctaBox) gsap.set(ctaBox, { opacity: 0, y: 30, scale: 0.95 });
-
-      const tlHero = gsap.timeline();
-      tlHero
-        .to(heroOverlay, { opacity: 1, duration: 1.2 })
-        .to(heroBadge, { opacity: 1, x: 0, duration: 0.5 }, '-=0.6')
-        .to(heroTitle, { opacity: 1, y: 0, skewY: 0, duration: 0.8 }, '-=0.3')
-        .to(heroSub, { opacity: 1, y: 0, duration: 0.6 }, '-=0.4')
-        .to(heroCta, { opacity: 1, y: 0, scale: 1, duration: 0.5 }, '-=0.3');
-
-      if (sectionTitles?.length) {
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              gsap.to(e.target, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' });
-              obs.unobserve(e.target);
-            }
-          });
-        }, { threshold: 0.2 });
-        sectionTitles.forEach((el) => obs.observe(el));
-      }
-
-      if (catCards?.length) {
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              const idx = Array.from(catCards).indexOf(e.target);
-              gsap.to(e.target, { opacity: 1, y: 0, scale: 1, duration: 0.6, delay: idx * 0.1, ease: 'back.out(1.2)' });
-              obs.unobserve(e.target);
-            }
-          });
-        }, { threshold: 0.15 });
-        catCards.forEach((el) => obs.observe(el));
-
-        catCards.forEach((card) => {
-          card.addEventListener('mouseenter', () => {
-            gsap.to(card, { y: -8, scale: 1.03, duration: 0.35, ease: 'power2.out' });
-            gsap.to(card.querySelector('.cat-img'), { scale: 1.08, duration: 0.4, ease: 'power2.out' });
-          });
-          card.addEventListener('mouseleave', () => {
-            gsap.to(card, { y: 0, scale: 1, duration: 0.35, ease: 'power2.out' });
-            gsap.to(card.querySelector('.cat-img'), { scale: 1, duration: 0.4, ease: 'power2.out' });
-          });
+    const root = containerRef.current;
+    if (!root || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('js');
+    const els = root.querySelectorAll('.section-title-wrap, .cat-card, .feat-card, .final-cta');
+    if (!els.length) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            obs.unobserve(e.target);
+          }
         });
-      }
-
-      if (featureCards?.length) {
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              const idx = Array.from(featureCards).indexOf(e.target);
-              gsap.to(e.target, { opacity: 1, y: 0, duration: 0.6, delay: idx * 0.12, ease: 'power3.out' });
-              obs.unobserve(e.target);
-            }
-          });
-        }, { threshold: 0.2 });
-        featureCards.forEach((el) => obs.observe(el));
-
-        featureCards.forEach((card) => {
-          card.addEventListener('mouseenter', () => {
-            gsap.to(card, { y: -6, duration: 0.3, ease: 'power2.out' });
-          });
-          card.addEventListener('mouseleave', () => {
-            gsap.to(card, { y: 0, duration: 0.3, ease: 'power2.out' });
-          });
-        });
-      }
-
-      if (ctaBox) {
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              gsap.to(e.target, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.3)' });
-              obs.unobserve(e.target);
-            }
-          });
-        }, { threshold: 0.3 });
-        obs.observe(ctaBox);
-      }
-    }, containerRef);
-
-    return () => ctx.revert();
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
   }, []);
 
   return (
@@ -157,9 +73,9 @@ const Home = () => {
         </div>
         <div style={styles.catGrid}>
           {[
-            { img: '/cervezas.png', name: 'Cervezas', color: '#FF6B35' },
-            { img: '/gaseosas.png', name: 'Gaseosas', color: '#1294F2' },
-            { img: '/comestibles.png', name: 'Comestibles', color: '#1FB954' },
+            { img: '/cervezas.png', name: 'Cervezas', color: 'var(--offer)' },
+            { img: '/gaseosas.png', name: 'Gaseosas', color: 'var(--primary)' },
+            { img: '/comestibles.png', name: 'Comestibles', color: 'var(--success)' },
             { img: '/lacteos.png', name: 'Lácteos', color: '#8B5CF6' },
           ].map((cat, i) => (
             <div key={i} className="cat-card" style={styles.catCard}>
@@ -185,7 +101,7 @@ const Home = () => {
           {[
             {
               icon: (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1294F2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                   <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                 </svg>
@@ -195,7 +111,7 @@ const Home = () => {
             },
             {
               icon: (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1294F2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                 </svg>
               ),
@@ -204,7 +120,7 @@ const Home = () => {
             },
             {
               icon: (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1294F2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                 </svg>
               ),
@@ -226,7 +142,7 @@ const Home = () => {
         <div className="final-cta" style={styles.ctaBox}>
           <h2 style={styles.ctaTitle}>¿Listo para comprar?</h2>
           <p style={styles.ctaSub}>Entrá y descubrí todo lo que tenemos para vos.</p>
-          <Link to="/login" style={styles.ctaBtn}>
+          <Link to="/login" className="cta-link" style={styles.ctaBtn}>
             Empezar ahora
           </Link>
         </div>
@@ -237,7 +153,7 @@ const Home = () => {
 
 const styles = {
   page: {
-    background: '#F5F8FC',
+    background: 'var(--bg)',
   },
   /* HERO */
   heroSection: {
@@ -309,14 +225,13 @@ const styles = {
     alignItems: 'center',
     gap: '0.6rem',
     padding: '0.85rem 2rem',
-    background: 'linear-gradient(180deg, #24A2FF, #0076E6)',
+    background: 'var(--primary-grad)',
     color: 'white',
     borderRadius: '14px',
     fontWeight: '600',
     fontSize: '0.95rem',
     textDecoration: 'none',
     boxShadow: '0 4px 20px rgba(18, 148, 242, 0.45), inset 0 1px 0 rgba(255,255,255,0.15)',
-    transition: 'all 0.3s ease',
     border: 'none',
     cursor: 'pointer',
   },
@@ -342,7 +257,7 @@ const styles = {
     display: 'block',
     fontSize: '0.75rem',
     fontWeight: '600',
-    color: '#1294F2',
+    color: 'var(--primary)',
     textTransform: 'uppercase',
     letterSpacing: '0.12em',
     marginBottom: '0.4rem',
@@ -350,7 +265,7 @@ const styles = {
   sectionTitle: {
     fontSize: 'clamp(1.5rem, 3vw, 2rem)',
     fontWeight: '800',
-    color: '#273444',
+    color: 'var(--text)',
     letterSpacing: '-0.02em',
   },
   /* CATEGORÍAS */
@@ -360,20 +275,19 @@ const styles = {
     gap: '1.25rem',
   },
   catCard: {
-    background: 'white',
+    background: 'var(--card)',
     borderRadius: '20px',
     overflow: 'hidden',
-    border: '1px solid #E6EDF5',
+    border: '1px solid var(--border)',
     boxShadow: '0 10px 35px rgba(9,30,66,.08)',
     cursor: 'pointer',
-    transition: 'all 0.3s ease',
   },
   catImgWrap: {
     width: '100%',
     aspectRatio: '4/3',
     overflow: 'hidden',
     borderTop: '3px solid',
-    background: '#F5F8FC',
+    background: 'var(--bg)',
   },
   catImg: {
     width: '100%',
@@ -389,7 +303,7 @@ const styles = {
   catName: {
     fontSize: '0.9rem',
     fontWeight: '600',
-    color: '#273444',
+    color: 'var(--text)',
   },
   catDot: {
     width: '8px',
@@ -403,10 +317,10 @@ const styles = {
     gap: '1.25rem',
   },
   featCard: {
-    background: 'white',
+    background: 'var(--card)',
     borderRadius: '20px',
     padding: '1.75rem 1.5rem',
-    border: '1px solid #E6EDF5',
+    border: '1px solid var(--border)',
     boxShadow: '0 10px 35px rgba(9,30,66,.08)',
     cursor: 'default',
   },
@@ -414,7 +328,7 @@ const styles = {
     width: '52px',
     height: '52px',
     borderRadius: '14px',
-    background: 'linear-gradient(135deg, #E8F4FD, #D0ECFF)',
+    background: 'var(--soft-grad)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -423,12 +337,12 @@ const styles = {
   featTitle: {
     fontSize: '1rem',
     fontWeight: '700',
-    color: '#273444',
+    color: 'var(--text)',
     marginBottom: '0.4rem',
   },
   featDesc: {
     fontSize: '0.85rem',
-    color: '#667085',
+    color: 'var(--text-light)',
     lineHeight: '1.55',
   },
   /* CTA */
@@ -438,11 +352,11 @@ const styles = {
     margin: '0 auto',
   },
   ctaBox: {
-    background: 'linear-gradient(135deg, #0B6DDA 0%, #1294F2 55%, #46B6FF 100%)',
+    background: 'linear-gradient(135deg, #0B6DDA 0%, var(--primary) 55%, #46B6FF 100%)',
     borderRadius: '20px',
     padding: '3.5rem 2rem',
     textAlign: 'center',
-    boxShadow: '0 12px 40px rgba(18, 148, 242, 0.3)',
+    boxShadow: '0 12px 40px rgba(56, 189, 248, 0.3)',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -462,21 +376,102 @@ const styles = {
   ctaBtn: {
     display: 'inline-block',
     padding: '0.85rem 2.5rem',
-    background: 'white',
-    color: '#1294F2',
+    background: 'var(--card)',
+    color: 'var(--primary)',
     borderRadius: '14px',
     fontWeight: '700',
     fontSize: '0.95rem',
     textDecoration: 'none',
     boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
-    transition: 'all 0.3s ease',
     position: 'relative',
   },
 };
 
-/* Responsive overrides */
+/* Responsive + Home animations (Emil Kowalski — animate) */
 const styleSheet = document.createElement('style');
 styleSheet.textContent = `
+  /* ===== Entrance — hero (on load) ===== */
+  @keyframes home-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes home-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes home-pop { from { opacity: 0; transform: translateY(14px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes home-slide { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+
+  .hero-overlay { animation: home-fade 1s var(--ease-out) both; }
+  .hero-badge { animation: home-slide 0.5s var(--ease-out) 0.15s both; }
+  .hero-title { animation: home-rise 0.6s var(--ease-out) 0.25s both; }
+  .hero-subtitle { animation: home-rise 0.6s var(--ease-out) 0.35s both; }
+  .hero-cta { animation: home-pop 0.5s var(--ease-out) 0.45s both; }
+
+  /* ===== Scroll-reveal (shows when .is-visible is added) ===== */
+  .js .section-title-wrap,
+  .js .cat-card,
+  .js .feat-card,
+  .js .final-cta {
+    opacity: 0;
+  }
+  .js .is-visible {
+    opacity: 1;
+    animation: home-rise 0.5s var(--ease-out) backwards;
+  }
+  .js .cat-card.is-visible:nth-child(2) { animation-delay: 0.06s; }
+  .js .cat-card.is-visible:nth-child(3) { animation-delay: 0.12s; }
+  .js .cat-card.is-visible:nth-child(4) { animation-delay: 0.18s; }
+  .js .feat-card.is-visible:nth-child(2) { animation-delay: 0.06s; }
+  .js .feat-card.is-visible:nth-child(3) { animation-delay: 0.12s; }
+
+  /* ===== Hover response ===== */
+  .cat-card,
+  .feat-card,
+  .hero-cta,
+  .cta-link {
+    transition: transform 0.25s var(--ease-out), box-shadow 0.3s ease;
+  }
+  .cat-img,
+  .feat-icon {
+    transition: transform 0.4s var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cat-card:hover,
+    .feat-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(9, 30, 66, 0.14);
+    }
+    .cat-card:hover .cat-img,
+    .feat-card:hover .feat-icon {
+      transform: scale(1.06);
+    }
+    .hero-cta:hover,
+    .cta-link:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* ===== Reduced motion: keep opacity, drop movement ===== */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-overlay,
+    .hero-badge,
+    .hero-title,
+    .hero-subtitle,
+    .hero-cta,
+    .js .section-title-wrap,
+    .js .cat-card,
+    .js .feat-card,
+    .js .final-cta,
+    .js .is-visible {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .cat-card,
+    .feat-card,
+    .hero-cta,
+    .cta-link,
+    .cat-img,
+    .feat-icon {
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   @media (max-width: 768px) {
     .cat-card { grid-column: span 2; }
   }
