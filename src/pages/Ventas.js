@@ -77,7 +77,7 @@ const Ventas = () => {
             : p
         );
       } else {
-        nuevos = [...prev, { ...producto, cantidad: 1, precio_venta: precioVenta, lineId: lineIdCounter.current++ }];
+        nuevos = [...prev, { ...producto, cantidad: 1, precio_venta: (producto.es_variable || modoPesable) ? undefined : precioVenta, lineId: lineIdCounter.current++ }];
       }
       recalcularTotal(nuevos, descuento);
       return nuevos;
@@ -736,7 +736,7 @@ const Ventas = () => {
                             </div>
                           </td>
                           <td style={styles.posTdRight}>
-                            <input type="number" min="0" step="0.01" value={(p.precio_venta || p.precio) || ''} placeholder="Ej: 1500.00" onChange={(e) => cambiarPrecio(p.lineId, e.target.value)} style={styles.priceInputInline} />
+                            <input type="number" min="0" step="0.01" value={p.precio_venta || ''} placeholder="Ej: 1500.00" onChange={(e) => cambiarPrecio(p.lineId, e.target.value)} style={styles.priceInputInline} />
                           </td>
                           <td style={styles.posTdSubtotal}>{fmtPeso(precio * p.cantidad)}</td>
                           <td style={styles.posTdDel}>
