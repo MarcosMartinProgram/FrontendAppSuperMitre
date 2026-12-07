@@ -1502,7 +1502,7 @@ const styles = {
   },
   formRow: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' },
   formField: { display: 'flex', flexDirection: 'column', gap: '0.3125rem' },
-  formLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em', paddingLeft: '0.75rem' },
+  formLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em' },
   formInput: {
     padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '0.5rem',
     fontSize: '0.8125rem', outline: 'none', color: 'var(--text)', background: 'var(--bg-input)',
@@ -1543,7 +1543,7 @@ const styles = {
   },
   totalAmount: { fontWeight: 800, color: 'var(--primary)', fontFamily: 'var(--font-mono)' },
   payField: { display: 'flex', flexDirection: 'column', gap: '0.3125rem' },
-  payLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em', paddingLeft: '0.75rem' },
+  payLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em' },
   payInput: {
     width: '100%', padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '0.5rem',
     fontSize: '0.8125rem', outline: 'none', color: 'var(--text)', background: 'var(--bg-input)',

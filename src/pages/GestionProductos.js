@@ -596,7 +596,7 @@ const styles = {
   form: { display: 'flex', flexDirection: 'column', gap: '0.625rem' },
   field: { display: 'flex', flexDirection: 'column', gap: '0.3125rem', minWidth: 0, flex: 1 },
   fieldRow: { display: 'flex', gap: '0.625rem' },
-  label: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em', paddingLeft: '0.75rem' },
+  label: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em' },
   inputWithIcon: { position: 'relative', display: 'flex', alignItems: 'center' },
   inputIcon: { position: 'absolute', left: '0.625rem', fontSize: '1.0625rem', color: 'var(--text-muted)', pointerEvents: 'none' },
   prefix: { position: 'absolute', left: '0.625rem', fontSize: '0.8125rem', color: 'var(--text-muted)', pointerEvents: 'none', fontWeight: 600 },
