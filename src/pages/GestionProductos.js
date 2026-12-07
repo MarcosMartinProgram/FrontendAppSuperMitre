@@ -247,7 +247,7 @@ const GestionProductos = () => {
                     <span style={styles.prefix}>$</span>
                     <input
                       type="number" step="0.01" min="0"
-                      placeholder="0,00"
+                      placeholder="Ej: 1500.00"
                       value={form.precio}
                       onChange={(e) => {
                         const precio = e.target.value;
@@ -265,7 +265,7 @@ const GestionProductos = () => {
                     <span style={styles.prefix}>$</span>
                     <input
                       type="number" step="0.01" min="0"
-                      placeholder="0,00"
+                      placeholder="Ej: 1200.00"
                       value={form.precio_lista2}
                       onChange={(e) => setForm({ ...form, precio_lista2: e.target.value })}
                       style={styles.input}
@@ -279,7 +279,7 @@ const GestionProductos = () => {
                   <label style={styles.label}>Stock Inicial</label>
                   <input
                     type="number" min="0"
-                    placeholder="0"
+                    placeholder="Ej: 10"
                     value={form.stock}
                     onChange={(e) => setForm({ ...form, stock: e.target.value })}
                     style={styles.input}
@@ -596,7 +596,7 @@ const styles = {
   form: { display: 'flex', flexDirection: 'column', gap: '0.625rem' },
   field: { display: 'flex', flexDirection: 'column', gap: '0.3125rem', minWidth: 0, flex: 1 },
   fieldRow: { display: 'flex', gap: '0.625rem' },
-  label: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em' },
+  label: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em', paddingLeft: '0.75rem' },
   inputWithIcon: { position: 'relative', display: 'flex', alignItems: 'center' },
   inputIcon: { position: 'absolute', left: '0.625rem', fontSize: '1.0625rem', color: 'var(--text-muted)', pointerEvents: 'none' },
   prefix: { position: 'absolute', left: '0.625rem', fontSize: '0.8125rem', color: 'var(--text-muted)', pointerEvents: 'none', fontWeight: 600 },

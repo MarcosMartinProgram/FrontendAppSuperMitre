@@ -914,7 +914,7 @@ const CuentasCorrientes = () => {
                 </div>
                 <div style={styles.formField}>
                   <label style={styles.formLabel}>Límite de crédito ($)</label>
-                  <input type="number" min="0" step="100" value={clienteForm.limite_credito} onChange={(e) => setClienteForm({ ...clienteForm, limite_credito: e.target.value })} placeholder="0" style={styles.formInput} />
+                  <input type="number" min="0" step="100" value={clienteForm.limite_credito} onChange={(e) => setClienteForm({ ...clienteForm, limite_credito: e.target.value })} placeholder="Ej: 5000" style={styles.formInput} />
                 </div>
               </div>
               <div style={styles.checkboxRow}>
@@ -982,7 +982,7 @@ const CuentasCorrientes = () => {
 
                   <div style={styles.payField}>
                     <label style={styles.payLabel}>Monto a pagar</label>
-                    <input type="number" min="0" step="0.01" value={montoPago} onChange={(e) => setMontoPago(e.target.value)} placeholder="$ 0.00" style={styles.payInput} />
+                    <input type="number" min="0" step="0.01" value={montoPago} onChange={(e) => setMontoPago(e.target.value)} placeholder="Ej: 1000.00" style={styles.payInput} />
                   </div>
 
                   <div style={styles.payField}>
@@ -1502,7 +1502,7 @@ const styles = {
   },
   formRow: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' },
   formField: { display: 'flex', flexDirection: 'column', gap: '0.3125rem' },
-  formLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em' },
+  formLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em', paddingLeft: '0.75rem' },
   formInput: {
     padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '0.5rem',
     fontSize: '0.8125rem', outline: 'none', color: 'var(--text)', background: 'var(--bg-input)',
@@ -1543,7 +1543,7 @@ const styles = {
   },
   totalAmount: { fontWeight: 800, color: 'var(--primary)', fontFamily: 'var(--font-mono)' },
   payField: { display: 'flex', flexDirection: 'column', gap: '0.3125rem' },
-  payLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em' },
+  payLabel: { fontSize: '0.6875rem', fontWeight: 600, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.03em', paddingLeft: '0.75rem' },
   payInput: {
     width: '100%', padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '0.5rem',
     fontSize: '0.8125rem', outline: 'none', color: 'var(--text)', background: 'var(--bg-input)',
