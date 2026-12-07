@@ -58,28 +58,9 @@
   .posHotkeyBar {
     flex-wrap: wrap !important;
   }
-  .posNav {
-    display: none !important;
-  }
-  .posIcons {
-    display: none !important;
-  }
 }
 
 @media (max-width: 600px) {
-  .posTopBar {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0.5rem !important;
-    padding: 0.625rem 0.75rem !important;
-  }
-  .posTopRight {
-    justify-content: space-between !important;
-  }
-  .posUserText,
-  .posUserRole {
-    display: none !important;
-  }
   .posStatus {
     display: none !important;
   }
@@ -123,12 +104,6 @@
   }
 }
 
-@media (max-width: 1050px) {
-  .gp-secondBar {
-    justify-content: center !important;
-  }
-}
-
 @media (max-width: 900px) {
   .gp-main {
     padding: 1rem !important;
@@ -137,45 +112,18 @@
     flex-direction: column !important;
     align-items: flex-start !important;
   }
-  .gp-nav {
-    display: none !important;
-  }
   .gestion-layout {
     grid-template-columns: 1fr !important;
   }
   .gestion-form {
     position: static !important;
   }
-  .gp-secondNav {
-    margin-left: 0 !important;
-    flex-wrap: wrap !important;
-  }
 }
 
 @media (max-width: 600px) {
-  .gp-topBar {
-    flex-direction: column !important;
-    height: auto !important;
-    align-items: stretch !important;
-    gap: 0.5rem !important;
-    padding: 0.625rem 0.75rem !important;
-  }
-  .gp-topRight {
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-  }
-  .gp-userTexts {
-    display: none !important;
-  }
-  .gp-statusOnline {
-    display: none !important;
-  }
   .gp-kpiGrid {
     grid-template-columns: 1fr 1fr !important;
     gap: 0.625rem !important;
-  }
-  .gp-secondBar {
-    justify-content: space-between !important;
   }
   .gestion-form-inner {
     overflow: visible !important;
@@ -193,9 +141,6 @@
   .po-main {
     padding: 0.875rem !important;
   }
-  .po-nav {
-    display: none !important;
-  }
   .po-tabs {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
@@ -211,22 +156,6 @@
 }
 
 @media (max-width: 600px) {
-  .po-topBar {
-    flex-direction: column !important;
-    height: auto !important;
-    align-items: stretch !important;
-    gap: 0.5rem !important;
-    padding: 0.625rem 0.75rem !important;
-  }
-  .po-topRight {
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-  }
-  .po-userTexts,
-  .po-status,
-  .po-icons {
-    display: none !important;
-  }
   .po-titleBar {
     flex-direction: column !important;
     align-items: stretch !important;
@@ -249,12 +178,6 @@
   }
 }
 
-@media (max-width: 1050px) {
-  .cc-secondBar {
-    justify-content: center !important;
-  }
-}
-
 @media (max-width: 900px) {
   .cc-main {
     padding: 1rem !important;
@@ -262,9 +185,6 @@
   .cc-head {
     flex-direction: column !important;
     align-items: flex-start !important;
-  }
-  .cc-nav {
-    display: none !important;
   }
   .cc-toolbar {
     flex-direction: column !important;
@@ -282,27 +202,9 @@
 }
 
 @media (max-width: 600px) {
-  .cc-topBar {
-    flex-direction: column !important;
-    height: auto !important;
-    align-items: stretch !important;
-    gap: 0.5rem !important;
-    padding: 0.625rem 0.75rem !important;
-  }
-  .cc-topRight {
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-  }
-  .cc-userTexts,
-  .cc-statusOnline {
-    display: none !important;
-  }
   .cc-kpiGrid {
     grid-template-columns: 1fr 1fr !important;
     gap: 0.625rem !important;
-  }
-  .cc-secondBar {
-    justify-content: space-between !important;
   }
   .cc-titleRow {
     flex-direction: column !important;
@@ -377,15 +279,15 @@
   }
 }
 
-/* ===== NAVBAR CLÁSICA — menú hamburguesa móvil ===== */
-@media (min-width: 769px) {
+/* ===== NAVBAR CLÁSICA — menú hamburguesa (móvil/tablet) ===== */
+@media (min-width: 1101px) {
   .navbar-mobile-menu,
   .navbar-mobile-backdrop {
     display: none !important;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .navbar-burger {
     display: flex !important;
   }
@@ -394,63 +296,14 @@
   }
 }
 
-/* ===== BARRAS POS — sin recorte ni desborde en tablet/móvil ===== */
-@media (max-width: 1100px) {
-  .gp-secondBar,
-  .cc-secondBar {
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
+/* ===== Panel Principal — contenido ===== */
 @media (max-width: 900px) {
-  .gp-secondBar,
-  .cc-secondBar {
-    justify-content: flex-start !important;
-  }
-  .gp-secondBar::-webkit-scrollbar,
-  .cc-secondBar::-webkit-scrollbar {
-    display: none;
-  }
-  .gp-secondBar > *,
-  .cc-secondBar > * {
-    flex-shrink: 0 !important;
-  }
-  .gp-secondNav,
-  .cc-secondNav {
-    flex-wrap: nowrap !important;
-  }
-  .panel-root > header {
-    padding: 0.625rem 0.875rem !important;
-  }
-  .pp-nav {
-    display: none !important;
-  }
   .panel-root > main {
     padding: 1rem !important;
   }
 }
 
 @media (max-width: 600px) {
-  .gp-secondBar,
-  .cc-secondBar {
-    justify-content: flex-start !important;
-  }
-  .panel-root > header {
-    flex-direction: column !important;
-    height: auto !important;
-    align-items: stretch !important;
-    gap: 0.5rem !important;
-  }
-  .panel-root > header > div:last-child {
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-  }
-  .panel-root > header > div:last-child > span:first-child,
-  .panel-root > header > div:last-child > div:first-of-type,
-  .panel-root > header > div:last-child > div:nth-of-type(2) > div {
-    display: none !important;
-  }
   .gp-headActions {
     flex-wrap: wrap !important;
     overflow: visible !important;

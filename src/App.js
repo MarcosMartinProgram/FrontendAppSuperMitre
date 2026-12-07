@@ -45,8 +45,8 @@ const PrivateRoute = ({ element, allowedRoles }) => {
 
 const AppShell = () => {
   const location = useLocation();
-  // El POS (Ventas), Panel Principal, Gestión de Productos y Pedidos Online son full-bleed: no muestran Navbar ni Footer globales
-  const isFullBleed = ['/ventas', '/panel', '/gestion-productos', '/pedidos-online', '/cuentas-corrientes', '/rubros', '/reportes'].includes(location.pathname);
+  // Las vistas de gestión/POS son full-bleed: usan PosNavbar unificada, no Navbar ni Footer globales
+  const isFullBleed = ['/ventas', '/registrar-ventas', '/panel', '/gestion-productos', '/pedidos-online', '/cuentas-corrientes', '/rubros', '/reportes'].includes(location.pathname);
 
   return (
     <>

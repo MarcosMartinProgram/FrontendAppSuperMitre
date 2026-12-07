@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
 import { clientesAPI, ticketsAPI } from '../services/api';
 import WhatsAppButton from '../components/WhatsAppButton';
-import ThemeSwitch from '../components/ThemeSwitch';
+import PosNavbar from '../components/PosNavbar';
 
 const initialClienteForm = {
   nombre: '',
@@ -394,7 +394,7 @@ const CuentasCorrientes = () => {
         setClienteForm(initialClienteForm);
         setShowForm(true);
       }
-      if (e.key === 'F4') { e.preventDefault(); navigate('/ventas'); }
+      if (e.key === 'F4') { e.preventDefault(); navigate(user?.rol === 'vendedor' ? '/ventas' : '/registrar-ventas'); }
       if (e.key === 'Escape') {
         if (showForm || showPago || showAsociar || showHistorial) {
           setShowForm(false);
@@ -408,11 +408,9 @@ const CuentasCorrientes = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate, showForm, showPago, showAsociar, showHistorial, clienteSeleccionado]);
+  }, [navigate, showForm, showPago, showAsociar, showHistorial, clienteSeleccionado, user?.rol]);
 
-  const iniciales = (user?.nombre || 'MM').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const clientIniciales = (nombre) => (nombre || 'CC').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-  const irCaja = () => navigate('/ventas');
 
   const estadoBadge = (c) => {
     const deudor = parseFloat(c.saldo_cuenta_corriente || 0) > 0;
@@ -561,63 +559,15 @@ const CuentasCorrientes = () => {
 
   return (
     <div style={styles.root} className="cc-root">
-      {/* ===== TOP BAR ===== */}
-      <header style={styles.topbar} className="cc-topBar">
-        <div style={styles.topLeft}>
-          <button style={styles.brand} onClick={() => navigate('/panel')}>
-            <span style={styles.brandIcon}>S</span>
-            <span style={styles.brandTexts}>
-              <span style={styles.brandTitle}>Super Mitre POS</span>
-              <span style={styles.brandSub}>Caja #04 • Central</span>
-            </span>
+      {/* ===== TOP BAR (unificada) ===== */}
+      <PosNavbar
+        actions={
+          <button className="pn-action-btn" onClick={() => alert('Ayuda: F1 Buscar · F2 Nuevo Cliente · F4 Caja · ESC Cerrar')} title="Ayuda (F12)">
+            <span className="material-symbols-outlined">help_outline</span>
+            Ayuda
           </button>
-          <nav style={styles.nav} className="cc-nav">
-            <button style={styles.navItem} onClick={() => navigate('/panel')}>Panel</button>
-            <button style={styles.navItem} onClick={irCaja}>Caja (F1)</button>
-            <span style={styles.navItemActive}>Clientes CC</span>
-            <button style={styles.navItem} onClick={() => navigate('/reportes')}>Cierre Turno</button>
-            <button style={styles.navItem} onClick={() => navigate('/reportes')}>Historial</button>
-            <button style={styles.navItem} onClick={() => navigate('/gestion-productos')}>Artículos</button>
-          </nav>
-        </div>
-        <div style={styles.topRight} className="cc-topRight">
-          <span style={styles.statusOnline} className="cc-statusOnline"><span style={styles.statusDot} /> Online • Sincronizado</span>
-          <div style={styles.icons}>
-            <span className="material-symbols-outlined" style={styles.icon}>sync</span>
-            <span className="material-symbols-outlined" style={styles.icon}>notifications</span>
-          </div>
-          <ThemeSwitch />
-          <div style={styles.user}>
-            <span style={styles.userAvatar}>{iniciales}</span>
-            <div style={styles.userTexts} className="cc-userTexts">
-              <span style={styles.userName}>{user?.nombre || 'Martín Marcos'}</span>
-              <span style={styles.userRole}>Turno Activo</span>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* ===== SECONDARY BAR ===== */}
-      <div style={styles.secondBar} className="cc-secondBar">
-        <div style={styles.secondLeft}>
-          <span className="material-symbols-outlined" style={styles.secondBrandIcon}>storefront</span>
-          <span style={styles.secondBrand}>Super Mitre</span>
-          <span style={styles.secondDivider}>|</span>
-          <span style={styles.secondBranch}>Caja #04 • Central</span>
-          <nav style={styles.secondNav} className="cc-secondNav">
-            <button style={styles.secondNavItem} onClick={irCaja}><span className="material-symbols-outlined" style={styles.secondNavIcon}>point_of_sale</span>Terminal</button>
-            <button style={styles.secondNavItem} onClick={irCaja}><span className="material-symbols-outlined" style={styles.secondNavIcon}>receipt</span>Ventas</button>
-            <button style={styles.secondNavItemActive}><span className="material-symbols-outlined" style={styles.secondNavIcon}>group</span>Clientes CC</button>
-            <button style={styles.secondNavItem} onClick={() => navigate('/gestion-productos')}><span className="material-symbols-outlined" style={styles.secondNavIcon}>inventory_2</span>Stock &amp; Precios</button>
-            <button style={styles.secondNavItem} onClick={() => navigate('/panel')}><span className="material-symbols-outlined" style={styles.secondNavIcon}>settings</span>Ajustes</button>
-          </nav>
-        </div>
-        <div style={styles.secondRight}>
-          <button style={styles.secondAction} onClick={() => alert('Reimprimir: disponible desde Ventas (F5)')}><span className="material-symbols-outlined" style={styles.secondActionIcon}>print</span>Reimprimir (F5)</button>
-          <button style={styles.secondAction} onClick={() => navigate('/panel')}><span className="material-symbols-outlined" style={styles.secondActionIcon}>lock</span>Cerrar Caja</button>
-          <button style={styles.secondAction} onClick={() => alert('Ayuda: F1 Buscar · F2 Nuevo Cliente · F4 Caja · ESC Cerrar')}><span className="material-symbols-outlined" style={styles.secondActionIcon}>help_outline</span>Ayuda F12</button>
-        </div>
-      </div>
+        }
+      />
 
       {/* ===== CONTENT ===== */}
       <main style={styles.main} className="cc-main">

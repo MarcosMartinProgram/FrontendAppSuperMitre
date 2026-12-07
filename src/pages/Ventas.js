@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useKeyboard } from '../hooks/useKeyboard';
 import { productosAPI, ticketsAPI, clientesAPI, facturacionAPI } from '../services/api';
 import QRModal from '../components/QRModal';
 import WhatsAppButton from '../components/WhatsAppButton';
+import PosNavbar from '../components/PosNavbar';
 
 const Ventas = () => {
-  const navigate = useNavigate();
   const [busqueda, setBusqueda] = useState('');
   const [resultadosBusqueda, setResultadosBusqueda] = useState([]);
   const [productosVenta, setProductosVenta] = useState([]);
@@ -623,48 +622,24 @@ const Ventas = () => {
 
   return (
     <div style={styles.posRoot}>
-      {/* ── TOP BAR ── */}
-      <header style={styles.posTopBar} className="ventas-header">
-        <div style={styles.posTopLeft}>
-          <div style={styles.posBrand}>
-            <div style={styles.posBrandLogo}>S</div>
-            <div style={styles.posBrandText}>
-              <span style={styles.posBrandTitle}>Super Mitre POS</span>
-              <span style={styles.posBrandSub}>Caja #01 • Turno Mañana</span>
+      {/* ── TOP BAR (unificada) ── */}
+      <PosNavbar
+        actions={
+          <>
+            <button className="pn-action-btn" onClick={() => setShowTickets(true)} title="Historial de tickets">
+              <span className="material-symbols-outlined">receipt_long</span>
+              Historial
+            </button>
+            <div style={styles.posListaWrap}>
+              <span style={styles.posListaLabel}>LISTA</span>
+              <div style={styles.posListaBtns}>
+                <button onClick={() => setListaPrecios('1')} style={listaPrecios === '1' ? styles.posListaBtnActive : styles.posListaBtn}>1</button>
+                <button onClick={() => setListaPrecios('2')} style={listaPrecios === '2' ? styles.posListaBtnActive : styles.posListaBtn}>2</button>
+              </div>
             </div>
-          </div>
-          <nav style={styles.posNav}>
-            <button style={styles.posNavItemActive}>Caja <kbd style={styles.posKbd}>F1</kbd></button>
-            <button style={styles.posNavItem} onClick={() => setShowTickets(true)}>Historial</button>
-            <button style={styles.posNavItem} onClick={() => navigate('/panel')}>Cierre Turno</button>
-            <button style={styles.posNavItem} onClick={() => navigate('/cuentas-corrientes')}>Movimientos</button>
-            <button style={styles.posNavItem} onClick={() => navigate('/panel')}>Panel</button>
-          </nav>
-        </div>
-        <div style={styles.posTopRight} className="ventas-header-right">
-          <div style={styles.posListaWrap}>
-            <span style={styles.posListaLabel}>LISTA</span>
-            <div style={styles.posListaBtns}>
-              <button onClick={() => setListaPrecios('1')} style={listaPrecios === '1' ? styles.posListaBtnActive : styles.posListaBtn}>1</button>
-              <button onClick={() => setListaPrecios('2')} style={listaPrecios === '2' ? styles.posListaBtnActive : styles.posListaBtn}>2</button>
-            </div>
-          </div>
-          <div style={styles.posIcons}>
-            <span className="material-symbols-outlined" style={styles.posIcon}>sync</span>
-            <span className="material-symbols-outlined" style={styles.posIcon}>receipt_long</span>
-            <span className="material-symbols-outlined" style={styles.posIcon}>point_of_sale</span>
-            <span className="material-symbols-outlined" style={styles.posIcon}>notifications</span>
-          </div>
-          <button style={styles.posUserBadge} onClick={() => navigate('/cuentas-corrientes')}>
-            <span style={styles.posUserAvatar}>MM</span>
-            <span style={styles.posUserText}>
-              <span style={styles.posUserName}>Martín Marcos</span>
-              <span style={styles.posUserRole}>Cajero Activo</span>
-            </span>
-          </button>
-          <button onClick={() => { localStorage.removeItem('authToken'); navigate('/'); }} style={styles.posSalir}>Salir</button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {/* ── HOTKEY BAR ── */}
       <div style={styles.posHotkeyBar}>

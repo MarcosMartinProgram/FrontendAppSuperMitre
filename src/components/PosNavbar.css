@@ -1,0 +1,368 @@
+/* ===== PosNavbar — barra unificada de módulos (POS / admin) ===== */
+
+.pn-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 56px;
+  padding: 0 1rem;
+  background: var(--nav-grad);
+  border-bottom: 1px solid var(--border);
+}
+
+.pn-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.pn-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: inherit;
+}
+
+.pn-brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  background: var(--primary-grad);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pn-brand-texts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.pn-brand-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.pn-brand-sub {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.6875rem;
+}
+
+.pn-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.pn-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4375rem 0.75rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pn-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.pn-item-active,
+.pn-item-active:hover {
+  background: var(--primary-tint-15);
+  color: var(--primary);
+}
+
+.pn-item-icon {
+  font-size: 1.0625rem;
+}
+
+.pn-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.pn-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Botón de acción genérico para usar dentro de `actions` */
+.pn-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pn-action-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.pn-action-btn .material-symbols-outlined {
+  font-size: 1rem;
+}
+
+.pn-user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pn-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pn-user-texts {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.pn-user-name {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.75rem;
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-user-role {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.625rem;
+}
+
+.pn-logout {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pn-logout:hover {
+  background: var(--error-bg);
+  color: var(--error);
+  border-color: var(--error-border);
+}
+
+.pn-logout .material-symbols-outlined {
+  font-size: 1rem;
+}
+
+/* ===== Hamburguesa (≤900px) ===== */
+
+.pn-burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.pn-burger span {
+  width: 20px;
+  height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.pn-burger-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.pn-burger-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.pn-burger-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.pn-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 27, 46, 0.45);
+  z-index: 55;
+}
+
+.pn-mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--nav-grad);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 24px rgba(8, 27, 46, 0.25);
+  padding: 0.5rem 1rem 1rem;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.pn-mobile-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 46px;
+  padding: 0.625rem 0.25rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pn-mobile-link .material-symbols-outlined {
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.pn-mobile-link-active,
+.pn-mobile-link-active .material-symbols-outlined {
+  color: var(--primary);
+}
+
+.pn-mobile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 0.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pn-mobile-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.25rem 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.pn-mobile-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  margin-top: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.pn-mobile-logout .material-symbols-outlined {
+  font-size: 1.125rem;
+}
+
+@media (min-width: 901px) {
+  .pn-mobile-menu,
+  .pn-backdrop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .pn-bar {
+    padding: 0 0.75rem;
+  }
+  .pn-nav,
+  .pn-actions,
+  .pn-user-texts,
+  .pn-logout-text {
+    display: none !important;
+  }
+  .pn-burger {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .pn-brand-texts {
+    display: none;
+  }
+  .pn-user {
+    display: none;
+  }
+}

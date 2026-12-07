@@ -33,6 +33,21 @@ const Navbar = () => {
 
   const isActive = (path) => location.pathname === path;
 
+  const moduleLinks = user?.rol === 'master' ? [
+    { to: '/panel', label: 'Panel' },
+    { to: '/registrar-ventas', label: 'Caja' },
+    { to: '/gestion-productos', label: 'Artículos' },
+    { to: '/rubros', label: 'Rubros' },
+    { to: '/cuentas-corrientes', label: 'Clientes CC' },
+    { to: '/pedidos-online', label: 'Pedidos' },
+    { to: '/reportes', label: 'Reportes' },
+  ] : user?.rol === 'vendedor' ? [
+    { to: '/ventas', label: 'Ventas' },
+    { to: '/cuentas-corrientes', label: 'Clientes CC' },
+  ] : user?.rol === 'cliente' ? [
+    { to: '/tienda', label: 'Tienda' },
+  ] : [];
+
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -135,54 +150,19 @@ const Navbar = () => {
             </Link>
           ) : (
             <>
-              {user.rol === 'master' && (
+              {moduleLinks.map((l) => (
                 <Link
-                  to="/panel"
+                  key={l.to}
+                  to={l.to}
                   className="navbar-link-item"
                   style={{
                     ...styles.link,
-                    ...(isActive('/panel') ? styles.linkActive : {}),
+                    ...(isActive(l.to) ? styles.linkActive : {}),
                   }}
                 >
-                  Panel
+                  {l.label}
                 </Link>
-              )}
-              {user.rol === 'master' && (
-                <Link
-                  to="/pedidos-online"
-                  className="navbar-link-item"
-                  style={{
-                    ...styles.link,
-                    ...(isActive('/pedidos-online') ? styles.linkActive : {}),
-                  }}
-                >
-                  Pedidos
-                </Link>
-              )}
-              {user.rol === 'vendedor' && (
-                <Link
-                  to="/ventas"
-                  className="navbar-link-item"
-                  style={{
-                    ...styles.link,
-                    ...(isActive('/ventas') ? styles.linkActive : {}),
-                  }}
-                >
-                  Ventas
-                </Link>
-              )}
-              {user.rol === 'cliente' && (
-                <Link
-                  to="/tienda"
-                  className="navbar-link-item"
-                  style={{
-                    ...styles.link,
-                    ...(isActive('/tienda') ? styles.linkActive : {}),
-                  }}
-                >
-                  Tienda
-                </Link>
-              )}
+              ))}
               {user.rol === 'cliente' && user.nombre && (
                 <span style={styles.userGreeting}>Hola, {user.nombre.split(' ')[0]}</span>
               )}
@@ -230,46 +210,17 @@ const Navbar = () => {
               </Link>
             ) : (
               <>
-                {user.rol === 'master' && (
+                {moduleLinks.map((l) => (
                   <Link
-                    to="/panel"
+                    key={l.to}
+                    to={l.to}
                     className="navbar-mobile-link"
-                    style={{ ...styles.mobileLink, ...(isActive('/panel') ? styles.mobileLinkActive : {}) }}
+                    style={{ ...styles.mobileLink, ...(isActive(l.to) ? styles.mobileLinkActive : {}) }}
                     onClick={() => setMenuOpen(false)}
                   >
-                    Panel
+                    {l.label}
                   </Link>
-                )}
-                {user.rol === 'master' && (
-                  <Link
-                    to="/pedidos-online"
-                    className="navbar-mobile-link"
-                    style={{ ...styles.mobileLink, ...(isActive('/pedidos-online') ? styles.mobileLinkActive : {}) }}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Pedidos
-                  </Link>
-                )}
-                {user.rol === 'vendedor' && (
-                  <Link
-                    to="/ventas"
-                    className="navbar-mobile-link"
-                    style={{ ...styles.mobileLink, ...(isActive('/ventas') ? styles.mobileLinkActive : {}) }}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Ventas
-                  </Link>
-                )}
-                {user.rol === 'cliente' && (
-                  <Link
-                    to="/tienda"
-                    className="navbar-mobile-link"
-                    style={{ ...styles.mobileLink, ...(isActive('/tienda') ? styles.mobileLinkActive : {}) }}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Tienda
-                  </Link>
-                )}
+                ))}
                 {user.rol === 'cliente' && user.nombre && (
                   <div style={styles.mobileGreeting}>Hola, {user.nombre.split(' ')[0]}</div>
                 )}

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { jwtDecode } from 'jwt-decode';
 import { reportesAPI } from '../services/api';
-import ThemeSwitch from '../components/ThemeSwitch';
+import PosNavbar from '../components/PosNavbar';
 
 const fmtPeso = (n) =>
   new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2 }).format(n || 0);
@@ -96,10 +95,6 @@ const Reportes = () => {
   const [customDesde, setCustomDesde] = useState('');
   const [customHasta, setCustomHasta] = useState('');
 
-  const token = localStorage.getItem('authToken');
-  let user = null;
-  try { if (token) user = jwtDecode(token); } catch {}
-
   const fechas = useMemo(() => {
     const d = hoy();
     if (rango === 'hoy') return { fechaInicio: fechaLocal(d), fechaFin: fechaLocal(d) };
@@ -166,8 +161,6 @@ const Reportes = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reporteSeleccionado, rango, customDesde, customHasta]);
 
-  const iniciales = (user?.nombre || 'MM').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-  const irCaja = () => navigate('/registrar-ventas');
   const toneColor = (tone) =>
     tone === 'blue' ? 'var(--primary)' : tone === 'green' ? 'var(--success)' : tone === 'amber' ? 'var(--warning)' : 'var(--error)';
   const toneBg = (tone) =>
@@ -175,62 +168,15 @@ const Reportes = () => {
 
   return (
     <div style={styles.root} className="gestion-root">
-      {/* ===== TOP BAR ===== */}
-      <header style={styles.topbar} className="gp-topBar">
-        <div style={styles.topLeft}>
-          <button style={styles.brand} onClick={() => navigate('/panel')}>
-            <span style={styles.brandIcon}>S</span>
-            <span style={styles.brandTexts}>
-              <span style={styles.brandTitle}>Super Mitre POS</span>
-              <span style={styles.brandSub}>Caja #04 • Central</span>
-            </span>
+      {/* ===== TOP BAR (unificada) ===== */}
+      <PosNavbar
+        actions={
+          <button className="pn-action-btn" onClick={() => alert('Ayuda: F1 Refrescar · F5 Exportar CSV · F9 Ventas por Vendedor · ESC Volver')} title="Ayuda (F12)">
+            <span className="material-symbols-outlined">help_outline</span>
+            Ayuda
           </button>
-          <nav style={styles.nav} className="gp-nav">
-            <button style={styles.navItem} onClick={() => navigate('/panel')}>Panel</button>
-            <button style={styles.navItem} onClick={irCaja}>Caja (F1)</button>
-            <button style={styles.navItem} onClick={() => navigate('/cuentas-corrientes')}>Movimientos</button>
-            <button style={styles.navItem} onClick={() => navigate('/reportes')}>Cierre Turno</button>
-            <span style={styles.navItemActive}>Historial</span>
-          </nav>
-        </div>
-        <div style={styles.topRight} className="gp-topRight">
-          <span style={styles.statusOnline}><span style={styles.statusDot} /> Online • Sincronizado</span>
-          <div style={styles.icons}>
-            <span className="material-symbols-outlined" style={styles.icon}>sync</span>
-            <span className="material-symbols-outlined" style={styles.icon}>notifications</span>
-          </div>
-          <ThemeSwitch />
-          <div style={styles.user}>
-            <span style={styles.userAvatar}>{iniciales}</span>
-            <div style={styles.userTexts} className="gp-userTexts">
-              <span style={styles.userName}>{user?.nombre || 'Martín Marcos'}</span>
-              <span style={styles.userRole}>Turno Activo</span>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* ===== SECONDARY BAR ===== */}
-      <div style={styles.secondBar} className="gp-secondBar">
-        <div style={styles.secondLeft}>
-          <span className="material-symbols-outlined" style={styles.secondBrandIcon}>storefront</span>
-          <span style={styles.secondBrand}>Super Mitre</span>
-          <span style={styles.secondDivider}>|</span>
-          <span style={styles.secondBranch}>Caja #04 • Central</span>
-          <nav style={styles.secondNav} className="gp-secondNav">
-            <button style={styles.secondNavItem} onClick={irCaja}><span className="material-symbols-outlined" style={styles.secondNavIcon}>point_of_sale</span>Terminal</button>
-            <button style={styles.secondNavItem} onClick={irCaja}><span className="material-symbols-outlined" style={styles.secondNavIcon}>receipt</span>Ventas</button>
-            <button style={styles.secondNavItem} onClick={() => navigate('/cuentas-corrientes')}><span className="material-symbols-outlined" style={styles.secondNavIcon}>group</span>Clientes CC</button>
-            <button style={styles.secondNavItem} onClick={() => navigate('/gestion-productos')}><span className="material-symbols-outlined" style={styles.secondNavIcon}>inventory_2</span>Stock & Precios</button>
-            <button style={styles.secondNavItemActive} onClick={() => navigate('/panel')}><span className="material-symbols-outlined" style={styles.secondNavIcon}>settings</span>Ajustes</button>
-          </nav>
-        </div>
-        <div style={styles.secondRight}>
-          <button style={styles.secondAction} onClick={() => navigate('/ventas')}><span className="material-symbols-outlined" style={styles.secondActionIcon}>print</span>Reimprimir (F5)</button>
-          <button style={styles.secondAction} onClick={() => alert('Cierre de caja: se confecciona el arqueo y totalización del puesto.')}><span className="material-symbols-outlined" style={styles.secondActionIcon}>lock</span>Cerrar Caja</button>
-          <button style={styles.secondAction} onClick={() => alert('Ayuda: F1 Refrescar · F5 Exportar CSV · F9 Ventas por Vendedor · ESC Volver')}><span className="material-symbols-outlined" style={styles.secondActionIcon}>help_outline</span>Ayuda F12</button>
-        </div>
-      </div>
+        }
+      />
 
       {/* ===== CONTENT ===== */}
       <main style={styles.main} className="gp-main">

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { jwtDecode } from 'jwt-decode';
 import { pedidosOnlineAPI } from '../services/api';
-import ThemeSwitch from '../components/ThemeSwitch';
+import PosNavbar from '../components/PosNavbar';
 import gsap from 'gsap';
 
 const fmtPeso = (n) =>
@@ -52,10 +51,6 @@ const PedidosOnline = () => {
   const [cargando, setCargando] = useState(true);
   const listRef = useRef(null);
   const searchRef = useRef(null);
-
-  const token = localStorage.getItem('authToken');
-  let user = null;
-  try { if (token) user = jwtDecode(token); } catch {}
 
   const cargarPedidos = async () => {
     setCargando(true);
@@ -145,7 +140,6 @@ const PedidosOnline = () => {
 
   const iniciales = (nombre, fallback) =>
     (nombre || fallback || 'C').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-  const userIniciales = iniciales(user?.nombre, 'MM');
 
   const irCaja = () => navigate('/registrar-ventas');
 
@@ -156,54 +150,15 @@ const PedidosOnline = () => {
 
   return (
     <div style={styles.root} className="pedidos-root">
-      {/* ===== TOP BAR ===== */}
-      <header style={styles.topbar} className="po-topBar">
-        <div style={styles.topLeft}>
-          <button style={styles.brand} onClick={() => navigate('/panel')}>
-            <span style={styles.brandIcon}>S</span>
-            <span style={styles.brandTexts}>
-              <span style={styles.brandTitle}>Super Mitre POS</span>
-              <span style={styles.brandSub}>Caja #04 • Central</span>
-            </span>
+      {/* ===== TOP BAR (unificada) ===== */}
+      <PosNavbar
+        actions={
+          <button className="pn-action-btn" onClick={cargarPedidos} title="Sincronizar pedidos">
+            <span className="material-symbols-outlined">sync</span>
+            Sincronizar
           </button>
-          <nav style={styles.nav} className="po-nav">
-            <button style={styles.navItem} onClick={irCaja}>Caja (F1)</button>
-            <button style={styles.navItem} onClick={() => navigate('/cuentas-corrientes')}>Movimientos</button>
-            <span style={styles.navItemActive}>
-              Pedidos Online
-              <span style={styles.navBadge}>{conteos.total || ''}</span>
-            </span>
-            <button style={styles.navItem} onClick={() => navigate('/reportes')}>Cierre Turno</button>
-            <button style={styles.navItem} onClick={() => navigate('/reportes')}>Historial</button>
-            <button style={styles.navItem} onClick={() => navigate('/gestion-productos')}>Artículos</button>
-          </nav>
-        </div>
-        <div style={styles.topRight} className="po-topRight">
-          <span style={styles.statusOnline} className="po-status"><span style={styles.statusDot} /> Sincronización Activa</span>
-          <div style={styles.icons} className="po-icons">
-            <button style={styles.iconBtn} onClick={cargarPedidos} title="Sincronizar">
-              <span className="material-symbols-outlined" style={styles.icon}>sync</span>
-            </button>
-            <button style={styles.iconBtn} title="Notificaciones">
-              <span className="material-symbols-outlined" style={styles.icon}>notifications</span>
-              <span style={styles.iconDot} />
-            </button>
-          </div>
-          <ThemeSwitch />
-          <button style={styles.posBtn} onClick={irCaja}>
-            <span className="material-symbols-outlined" style={styles.posBtnIcon}>point_of_sale</span>
-            Ir a Caja
-            <span style={styles.posBtnKbd}>F1</span>
-          </button>
-          <div style={styles.user}>
-            <span style={styles.userAvatar}>{userIniciales}</span>
-            <div style={styles.userTexts} className="po-userTexts">
-              <span style={styles.userName}>{user?.nombre || 'Martín Marcos'}</span>
-              <span style={styles.userRole}>Caja #04 • Central</span>
-            </div>
-          </div>
-        </div>
-      </header>
+        }
+      />
 
       {/* ===== MAIN WORKSPACE ===== */}
       <div style={styles.workspace} className="po-workspace">

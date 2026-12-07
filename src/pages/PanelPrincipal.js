@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
 import { ticketsAPI, pedidosOnlineAPI, clientesAPI, productosAPI, rubrosAPI } from '../services/api';
-import ThemeSwitch from '../components/ThemeSwitch';
+import PosNavbar from '../components/PosNavbar';
 import './PanelPrincipal.css';
 
 const fmtPeso = (n) =>
@@ -128,17 +128,6 @@ const PanelPrincipal = () => {
   ];
 
   const irCaja = () => navigate('/registrar-ventas');
-  const handleLogout = () => {
-    localStorage.removeItem('authToken');
-    navigate('/');
-  };
-
-  const iniciales = (user?.nombre || 'MM')
-    .split(' ')
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
 
   const horaDe = (f) => {
     try { return new Date(f).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
@@ -152,46 +141,8 @@ const PanelPrincipal = () => {
 
   return (
     <div className="panel-root" style={styles.root}>
-      {/* ===== TOP BAR ===== */}
-      <header style={styles.topbar}>
-        <div style={styles.topLeft}>
-          <button style={styles.brand} onClick={irCaja}>
-            <span style={styles.brandIcon} className="material-symbols-outlined">point_of_sale</span>
-            <span style={styles.brandTexts}>
-              <span style={styles.brandTitle}>Super Mitre POS</span>
-              <span style={styles.brandSub}>Caja #01 • Turno Mañana</span>
-            </span>
-          </button>
-          <nav style={styles.nav} className="pp-nav">
-            <span style={styles.navItemActive}>Panel</span>
-            <button style={styles.navItem} onClick={() => navigate('/registrar-ventas')}>Caja (F1)</button>
-            <button style={styles.navItem} onClick={() => navigate('/gestion-productos')}>Artículos</button>
-            <button style={styles.navItem} onClick={() => navigate('/cuentas-corrientes')}>Movimientos</button>
-            <button style={styles.navItem} onClick={() => navigate('/reportes')}>Cierre Turno</button>
-            <button style={styles.navItem} onClick={() => navigate('/reportes')}>Historial</button>
-          </nav>
-        </div>
-        <div style={styles.topRight}>
-          <span style={styles.statusOnline}><span style={styles.statusDot} /> Online • Sincronizado</span>
-          <div style={styles.icons}>
-            <span className="material-symbols-outlined" style={styles.icon}>sync</span>
-            <span className="material-symbols-outlined" style={styles.icon}>receipt_long</span>
-            <span className="material-symbols-outlined" style={styles.icon}>point_of_sale</span>
-            <span className="material-symbols-outlined" style={styles.icon}>notifications</span>
-          </div>
-          <ThemeSwitch />
-          <div style={styles.user}>
-            <span style={styles.userAvatar}>{iniciales}</span>
-            <div style={styles.userTexts}>
-              <span style={styles.userName}>{user?.nombre || 'Martín Marcos Pablo'}</span>
-              <span style={styles.userRole}>Cajero Activo</span>
-            </div>
-          </div>
-          <button style={styles.logout} onClick={handleLogout} title="Salir">
-            <span className="material-symbols-outlined" style={styles.logoutIcon}>logout</span>
-          </button>
-        </div>
-      </header>
+      {/* ===== TOP BAR (unificada) ===== */}
+      <PosNavbar />
 
       {/* ===== CONTENT ===== */}
       <main style={styles.main}>
