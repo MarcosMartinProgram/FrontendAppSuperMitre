@@ -754,7 +754,7 @@ const Ventas = () => {
               <div style={styles.posDiscWrap}>
                 <span style={styles.posDiscLabel}>Descuento Global</span>
                 <div style={styles.posDiscInputWrap}>
-                  <input type="number" min="0" max="100" value={descuento} onChange={(e) => setDescuento(parseFloat(e.target.value) || 0)} onBlur={() => recalcularTotal(productosVenta, descuento)} style={styles.posDiscInput} />
+                  <input type="number" min="0" max="100" value={descuento || ''} placeholder="Ej: 10" onChange={(e) => setDescuento(parseFloat(e.target.value) || 0)} onBlur={() => recalcularTotal(productosVenta, descuento)} style={styles.posDiscInput} />
                   <span style={styles.posDiscSuffix}>%</span>
                 </div>
               </div>
@@ -838,7 +838,7 @@ const Ventas = () => {
             <div style={styles.posCash}>
               <div style={styles.posCashRow}>
                 <span style={styles.posCashLabel}>Pagó con (Efectivo):</span>
-                <input type="number" min="0" value={pago} onChange={(e) => setPago(parseFloat(e.target.value) || 0)} onBlur={calcularCambio} style={styles.posCashInput} />
+                <input type="number" min="0" value={pago || ''} placeholder="Ej: 1500.00" onChange={(e) => setPago(parseFloat(e.target.value) || 0)} onBlur={calcularCambio} style={styles.posCashInput} />
               </div>
               <div style={styles.posDenomRow}>
                 <button onClick={() => { setPago(total); setCambio(0); }} style={styles.posDenom}>Exacto</button>
@@ -860,7 +860,7 @@ const Ventas = () => {
             <div style={styles.posCash}>
               <div style={styles.posCashRow}>
                 <span style={styles.posCashLabel}>Entrega efectivo</span>
-                <input type="number" min="0" max={total} step="0.01" value={entregaEfectivo} onChange={(e) => setEntregaEfectivo(parseFloat(e.target.value) || 0)} style={styles.posCashInput} />
+                <input type="number" min="0" max={total} step="0.01" value={entregaEfectivo || ''} placeholder="Ej: 1000.00" onChange={(e) => setEntregaEfectivo(parseFloat(e.target.value) || 0)} style={styles.posCashInput} />
               </div>
               {Number(entregaEfectivo) > 0 && (
                 <div style={styles.posTotRow}>
