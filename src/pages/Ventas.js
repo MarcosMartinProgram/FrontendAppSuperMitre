@@ -736,7 +736,7 @@ const Ventas = () => {
                             </div>
                           </td>
                           <td style={styles.posTdRight}>
-                            <input type="number" min="0" step="0.01" value={p.precio_venta || p.precio} onChange={(e) => cambiarPrecio(p.lineId, e.target.value)} style={styles.priceInputInline} />
+                            <input type="number" min="0" step="0.01" value={(p.precio_venta || p.precio) || ''} placeholder="Ej: 1500.00" onChange={(e) => cambiarPrecio(p.lineId, e.target.value)} style={styles.priceInputInline} />
                           </td>
                           <td style={styles.posTdSubtotal}>{fmtPeso(precio * p.cantidad)}</td>
                           <td style={styles.posTdDel}>
